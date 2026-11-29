@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T03:40:23.830Z",
+  "updatedAt": "2026-11-29T02:46:30.119Z",
   "theme": "暮らしと防災",
   "viral": {
     "sampleSize": 21,
@@ -94,11 +94,11 @@
       "amazon": 0,
       "rakuten": 0,
       "byCategory": {
-        "other": {
+        "electronics": {
           "amazon": 0,
           "rakuten": 0
         },
-        "electronics": {
+        "other": {
           "amazon": 0,
           "rakuten": 0
         },
