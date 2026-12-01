@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "17942611653122416",
+      "replyIds": [
+        "18132530585477452"
+      ],
+      "postedAt": "2026-12-01T11:52:53.091Z",
+      "hook": "これ、家の空気変わるやつ。\n置きっぱなしでも気にならないのに、いざって時の安心感がちゃんとある。\n電気がない夜でも、部屋の隅にふわっと灯りが残る感じが好き。\n普段はただの置き灯りみたいに静かで、出しっぱなしでも邪魔しない。\n土曜にこれがある家、ちょっと気持ちが軽い。",
+      "reply": "ころんとした見た目で、出しておいても生活感が強すぎないのがいい。電球みたいなやわらかい形で、棚に置くと普通に馴染む。持った感じも軽めで、暗い時にサッと手に取れるのが気楽。普段は置き照明として使って、必要な時だけ頼れるのがかなり好き。これ、買ってから『しまい込まない防災』が一番ラクだなって思った\nAmazon ⤵️\nhttps://www.amazon.co.jp/s?k=%E5%85%85%E9%9B%BB%E5%BC%8F%E9%9B%BB%E7%90%83%E5%9E%8B%E3%83%A9%E3%83%B3%E3%82%BF%E3%83%B3&tag=growfolio-22\n#PR #防災",
+      "productPitch": "ころんとした見た目で、出しておいても生活感が強すぎないのがいい。電球みたいなやわらかい形で、棚に置くと普通に馴染む。持った感じも軽めで、暗い時にサッと手に取れるのが気楽。普段は置き照明として使って、必要な時だけ頼れるのがかなり好き。これ、買ってから『しまい込まない防災』が一番ラクだなって思った",
+      "topicTag": "防災",
+      "productId": "trend-1c8be2875b",
+      "productName": "充電式電球型ランタン",
+      "itemName": "充電式電球型ランタン",
+      "category": "electronics",
+      "network": "amazon",
+      "preferredNetwork": "amazon",
+      "fallback": false,
+      "affiliateUrl": "https://www.amazon.co.jp/s?k=%E5%85%85%E9%9B%BB%E5%BC%8F%E9%9B%BB%E7%90%83%E5%9E%8B%E3%83%A9%E3%83%B3%E3%82%BF%E3%83%B3&tag=growfolio-22",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/yaruki-light/cabinet/11568312/11594791/11796326/imgrc0114746740.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "充電式電球型ランタン",
+        "amazon": "充電式電球型ランタン"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17909866719606206",
       "replyIds": [
         "18173467531483304"
