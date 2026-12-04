@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "18081796400743006",
+      "replyIds": [
+        "17946320307095807"
+      ],
+      "postedAt": "2026-12-04T11:32:52.207Z",
+      "hook": "これ、土曜に置いとくやつ。\n小さいのに、机でも棚でも邪魔しない。見た目が地味にいいから、出しっぱなしでいいのが強い。\n冬の部屋って、空気の感じで疲れ方が変わるじゃないですか。\nこれがあると、なんとなく不調の理由を探しやすい。\n停電みたいなときも、ひとつ視界にあるだけで気持ちが落ち着く。",
+      "reply": "思ったより小さくて、置き場所に困らないのがかなり好き。数字がパッと見やすくて、部屋の片隅に置いてもちゃんと馴染む感じがある。出しっぱなしでも生活感が強く出ないから、毎日ふつうに目に入る。こういうの、あるだけで家の安心感がじわっと上がる。🌿\nAmazon ⤵️\nhttps://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E6%B8%A9%E6%B9%BF%E5%BA%A6%E8%A8%88&tag=growfolio-22\n#PR #防災",
+      "productPitch": "思ったより小さくて、置き場所に困らないのがかなり好き。数字がパッと見やすくて、部屋の片隅に置いてもちゃんと馴染む感じがある。出しっぱなしでも生活感が強く出ないから、毎日ふつうに目に入る。こういうの、あるだけで家の安心感がじわっと上がる。🌿",
+      "topicTag": "防災",
+      "productId": "trend-1e7e671b8c",
+      "productName": "携帯用ポータブル温湿度計",
+      "itemName": "携帯用ポータブル温湿度計",
+      "category": "electronics",
+      "network": "amazon",
+      "preferredNetwork": "amazon",
+      "fallback": false,
+      "affiliateUrl": "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E6%B8%A9%E6%B9%BF%E5%BA%A6%E8%A8%88&tag=growfolio-22",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/dretec/cabinet/item/o-456/o-456_s1_win.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "ポータブル温湿度計",
+        "amazon": "ポータブル温湿度計"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17942611653122416",
       "replyIds": [
         "18132530585477452"
