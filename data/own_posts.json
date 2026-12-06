@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "18146909296521765",
+      "replyIds": [
+        "17907336864368177"
+      ],
+      "postedAt": "2026-12-06T14:26:55.426Z",
+      "hook": "置いとくだけで、安心の顔してる。\n見た目がちゃんと家になじむから、出しっぱなしでも気にならない。\n土曜にこれがあると、気持ちがふっと軽い。\nいつもの生活のまま、ひとつだけ頼れるものが増える感じ。\nいざって時のことを考えすぎなくても、なんか落ち着く。",
+      "reply": "正直、こういうのってゴツいと置く気がしないんだけど、これは部屋に置いても浮きにくいのがいい。ずっと隅っこにあるのに、見るたびちょっと安心する。出し入れの面倒が少ないから、思ったより身近に感じる。家の中の“もしも”を、重たくしすぎず持っておける感じがちょうどいい。🟠\n楽天 ⤵️\nhttps://hb.afl.rakuten.co.jp/hgc/g00u9v8o.4qw3jf76.g00u9v8o.4qw3k609/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flovleopstore%2Frk0002%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Flovleopstore%2Fi%2F10000023%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n#PR #防災",
+      "productPitch": "正直、こういうのってゴツいと置く気がしないんだけど、これは部屋に置いても浮きにくいのがいい。ずっと隅っこにあるのに、見るたびちょっと安心する。出し入れの面倒が少ないから、思ったより身近に感じる。家の中の“もしも”を、重たくしすぎず持っておける感じがちょうどいい。🟠",
+      "topicTag": "防災",
+      "productId": "trend-bb065b46d5",
+      "productName": "ポータブル電源",
+      "itemName": "【P2倍+クーポン利用で57,990円~】AFERIY nomad1800 pro ポータブル電源 1800W 1024Wh 拡張バッテリー対応 APP対応 ポ",
+      "category": "electronics",
+      "network": "rakuten",
+      "preferredNetwork": "rakuten",
+      "fallback": false,
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00u9v8o.4qw3jf76.g00u9v8o.4qw3k609/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flovleopstore%2Frk0002%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Flovleopstore%2Fi%2F10000023%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/lovleopstore/cabinet/shohin34/1800pro-2000.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "ポータブル電源 500Wh",
+        "amazon": "ポータブル電源 500Wh"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18144033526724383",
       "replyIds": [
         "18026834186712912"
