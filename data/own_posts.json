@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "18145204981715293",
+      "replyIds": [
+        "18091847798710044"
+      ],
+      "postedAt": "2026-12-07T04:17:26.893Z",
+      "hook": "家の空気変わるやつ、これ。\n置きっぱなしでも景色を崩さないのに、いざという時の頼もしさがちゃんとある。\n電球っぽい見た目だから出しやすいし、しまい込まないで済むのがいい。\n普段の部屋にそのまま馴染むのに、ちょっとした安心が足される感じ。\n土曜にあると、気持ちが軽い。",
+      "reply": "見た目がまず好きで、雑に置いても浮かないのがいい。普通の照明みたいな顔をしてるから、出しっぱなしでも気にならない。使わない日も「そこにある」感じが邪魔じゃなくて、むしろ安心になる。いざという時のためにしまっておくより、普段から手に取れる場所に置きたくなるやつ。暮らしの中に自然に混ざる防災、こういうのがいちばん続く\nAmazon ⤵️\nhttps://www.amazon.co.jp/s?k=%E5%85%85%E9%9B%BB%E5%BC%8F+%E9%9B%BB%E7%90%83%E5%9E%8B%E3%83%A9%E3%83%B3%E3%82%BF%E3%83%B3&tag=growfolio-22\n#PR #防災",
+      "productPitch": "見た目がまず好きで、雑に置いても浮かないのがいい。普通の照明みたいな顔をしてるから、出しっぱなしでも気にならない。使わない日も「そこにある」感じが邪魔じゃなくて、むしろ安心になる。いざという時のためにしまっておくより、普段から手に取れる場所に置きたくなるやつ。暮らしの中に自然に混ざる防災、こういうのがいちばん続く",
+      "topicTag": "暮らし",
+      "productId": "trend-dbda8d38a8",
+      "productName": "充電できる電球型ランタン",
+      "itemName": "充電できる電球型ランタン",
+      "category": "electronics",
+      "network": "amazon",
+      "preferredNetwork": "amazon",
+      "fallback": false,
+      "affiliateUrl": "https://www.amazon.co.jp/s?k=%E5%85%85%E9%9B%BB%E5%BC%8F+%E9%9B%BB%E7%90%83%E5%9E%8B%E3%83%A9%E3%83%B3%E3%82%BF%E3%83%B3&tag=growfolio-22",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/grandiose/cabinet/item/2025relisting/detail03/gd-denlan-01.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "充電式 電球型ランタン",
+        "amazon": "充電式 電球型ランタン"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18146909296521765",
       "replyIds": [
         "17907336864368177"
