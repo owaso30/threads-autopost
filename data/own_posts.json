@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "18142571419732573",
+      "replyIds": [
+        "18132070579882958"
+      ],
+      "postedAt": "2026-12-11T12:02:04.464Z",
+      "hook": "これ、土曜に置いとくやつ。\n小さいのに、家の空気の安心感がひとつ増える。\n窓まわりが気になる朝も、乾きすぎる夜も、まずこれ見るだけ。\n置きっぱなしでも邪魔じゃないから、自然と目に入る。\n暮らしの調子が崩れそうな日に、地味に効く。",
+      "reply": "見た目がすっきりしてて、どこに置いても浮かないのが好き。小さいから棚にもデスクにも転がせるし、出しっぱなしでも気にならない。朝起きてまずこれを見るの、ちょっと気持ちいい。部屋の機嫌を先に知れる感じで、なんか安心する。これがあるだけで、冬の不快感に振り回されにくくなるのがいい\nAmazon ⤵️\nhttps://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E6%B8%A9%E6%B9%BF%E5%BA%A6%E8%A8%88+%E9%98%B2%E6%B0%B4&tag=growfolio-22\n#PR #防災",
+      "productPitch": "見た目がすっきりしてて、どこに置いても浮かないのが好き。小さいから棚にもデスクにも転がせるし、出しっぱなしでも気にならない。朝起きてまずこれを見るの、ちょっと気持ちいい。部屋の機嫌を先に知れる感じで、なんか安心する。これがあるだけで、冬の不快感に振り回されにくくなるのがいい",
+      "topicTag": "暮らし",
+      "productId": "trend-2c18b3f8bb",
+      "productName": "ポータブル温湿度計",
+      "itemName": "ポータブル温湿度計",
+      "category": "electronics",
+      "network": "amazon",
+      "preferredNetwork": "amazon",
+      "fallback": false,
+      "affiliateUrl": "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E6%B8%A9%E6%B9%BF%E5%BA%A6%E8%A8%88+%E9%98%B2%E6%B0%B4&tag=growfolio-22",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/a-price/cabinet/pics/1191/2-4571572238390.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "ポータブル温湿度計 防水",
+        "amazon": "ポータブル温湿度計 防水"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18145204981715293",
       "replyIds": [
         "18091847798710044"
