@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { imageBufferToDataUri } from "./cards.js";
 import { analyzePlaybook } from "./analyze.js";
 import { loadNicheConfig } from "./config.js";
 import { refreshAccountInsights, refreshPostInsights } from "./insights.js";
@@ -22,10 +25,20 @@ function parseArgs(argv) {
   let force = false;
   let dryRun = process.env.DRY_RUN === "true";
   let mock = false;
+  let outDir = "";
+  let image = "";
 
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
-    if (a === "--force") force = true;
+    if (a === "--image" && args[i + 1]) {
+      image = args[i + 1];
+      i += 1;
+    } else if (a === "--out" && args[i + 1]) {
+      outDir = args[i + 1];
+      i += 1;
+    } else if (a.startsWith("--out=")) {
+      outDir = a.slice("--out=".length);
+    } else if (a === "--force") force = true;
     else if (a === "--dry-run") dryRun = true;
     else if (a === "--mock") mock = true;
     else if (a === "--slot" && args[i + 1]) {
@@ -36,7 +49,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { command, slot, force, dryRun, mock };
+  return { command, slot, force, dryRun, mock, outDir, image };
 }
 
 async function runInsights() {
@@ -102,11 +115,18 @@ async function runLearn({ dryRun }) {
   return runAnalyze();
 }
 
-async function runDryRun({ slot, mock }) {
+async function runDryRun({ slot, mock, outDir, image }) {
   const autoMock =
     mock || !process.env.OPENAI_API_KEY || !process.env.RAKUTEN_APPLICATION_ID;
   console.log(`[DRY-RUN] mode=${autoMock ? "mock" : "live-api"}`);
   const slots = slot === "all" ? ["engagement", "value", "affiliate"] : [slot === "auto" ? undefined : slot];
+
+  const deps = {};
+  if (outDir) deps.cardOutputDir = path.resolve(outDir);
+  if (image) {
+    const dataUri = imageBufferToDataUri(await readFile(image));
+    deps.fetchImageDataUriFn = async () => dataUri;
+  }
 
   const results = [];
   for (const target of slots) {
@@ -115,10 +135,11 @@ async function runDryRun({ slot, mock }) {
       force: true,
       dryRun: true,
       mock: autoMock,
+      deps,
     });
     results.push(res);
     const cardSummary = (res.cardFiles || [])
-      .map((c) => `${c.fileName}(${c.width}x${c.height},${c.bytes}B)`)
+      .map((c) => `${c.path || c.fileName}(${c.width}x${c.height},${c.bytes}B)`)
       .join(", ");
     const itemLog = res.itemSummary
       ? ` item=${res.itemSummary.itemName}(${res.itemSummary.itemPrice}円,score=${res.itemSummary.score})`
@@ -126,12 +147,16 @@ async function runDryRun({ slot, mock }) {
     console.log(
       `[DRY-RUN] slot=${res.slot} topic=${res.topicTag} parent=${res.parentText?.length || 0}字 reply=${res.replyText?.length || 0}字${itemLog} cards=${cardSummary || "none"} guardrail=${res.guardrailOk}`
     );
+    if (outDir && res.parentText) {
+      console.log(`--- parent ---\n${res.parentText}`);
+      if (res.replyText) console.log(`--- reply ---\n${res.replyText}`);
+    }
   }
   return results;
 }
 
 async function main() {
-  const { command, slot, force, dryRun, mock } = parseArgs(process.argv);
+  const { command, slot, force, dryRun, mock, outDir, image } = parseArgs(process.argv);
   const requestedSlot = slot === "auto" ? undefined : slot;
 
   switch (command) {
@@ -150,7 +175,7 @@ async function main() {
       await runLearn({ dryRun });
       return;
     case "dry-run":
-      await runDryRun({ slot, mock });
+      await runDryRun({ slot, mock, outDir, image });
       return;
     default:
       throw new Error(`不明なコマンド: ${command} (post|learn|insights|analyze|dry-run)`);

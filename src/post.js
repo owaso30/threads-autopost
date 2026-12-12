@@ -3,7 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { buildPublicCardUrls, pruneOldCards, renderCarouselCards } from "./cards.js";
+import {
+  buildPublicCardUrls,
+  fetchImageDataUri,
+  pruneOldCards,
+  renderCarouselCards,
+} from "./cards.js";
 import {
   DRY_RUN,
   loadNicheConfig,
@@ -57,7 +62,7 @@ function createMockOpenAIClient() {
       completions: {
         create: async ({ messages }) => {
           const userPrompt = messages?.[1]?.content || "";
-          if (userPrompt.includes("engagement")) {
+          if (userPrompt.includes("（engagement）")) {
             return {
               choices: [
                 {
@@ -72,29 +77,15 @@ function createMockOpenAIClient() {
               ],
             };
           }
-          if (userPrompt.includes("value")) {
+          if (userPrompt.includes("（value）")) {
             return {
               choices: [
                 {
                   message: {
                     content: JSON.stringify({
                       parentText:
-                        "スーパーDEALの実質価格を正しく計算するコツ。表示価格3,280円・20%還元なら656ポイント付与で実質2,624円相当になります。ドラッグストア特売と比べる時は「実質単価÷容量」で見るのが確実です。",
+                        "スーパーDEAL、表示価格で比べてない？\n\n例えば3,280円で20%還元なら\n656ポイント戻って実質2,624円。\n\n店頭の特売と比べるときは\n実質価格を容量で割って\n1回あたりで見ると差が分かります。\n\nみんなは表示価格派？実質価格派？",
                       topicTag: "お得情報",
-                      slides: [
-                        {
-                          title: "スーパーDEAL実質計算",
-                          badge: "保存版",
-                          bullets: ["表示価格3,280円から20%還元", "実質2,624円で1回単価を比較"],
-                          highlight: "ポイント上限と容量単価を必ず確認",
-                        },
-                        {
-                          title: "店頭特売との比較手順",
-                          badge: "失敗回避",
-                          bullets: ["1ml/1gあたり単価で比較", "送料無料ライン39ショップ確認"],
-                          highlight: "5と0のつく日併用でさらに還元上乗せ",
-                        },
-                      ],
                     }),
                   },
                 },
@@ -107,23 +98,18 @@ function createMockOpenAIClient() {
                 message: {
                   content: JSON.stringify({
                     parentText:
-                      "【PR】表示価格3,280円がポイント20倍で実質2,624円相当。レビュー1,420件・星4.65の大容量洗濯洗剤4個セットは送料無料でストック補充の単価を下げやすい定番です。",
+                      "洗剤のストック、1個あたりで計算してますか？\n大容量4個セットが表示3,280円、ポイント20倍で実質2,624円。\n1個あたり実質656円で、レビューは1,420件・★4.65。\n商品ページは返信に載せています。",
                     replyPitch:
-                      "スーパーDEAL対象かつ送料無料ラインをクリアしているため、買い回り店舗数を増やしたい日の調整にも向いています。",
+                      "重たい液体洗剤を玄関まで届けてほしい人、買い回りの店舗数を1つ増やしたい日に向いています。容量と置き場所は購入前に確認を。",
                     topicTag: "楽天購入品",
-                    slides: [
-                      {
-                        title: "大容量洗剤4個セット",
-                        badge: "20%還元",
-                        bullets: ["表示3,280円 → 実質2,624円", "レビュー1,420件・★4.65"],
-                        highlight: "送料無料で1個あたり実質656円",
-                      },
-                      {
-                        title: "まとめ買いチェック",
-                        badge: "お得比較",
-                        bullets: ["重たい液体洗剤を玄関受け取り", "買い回り1店舗カウント対象"],
-                        highlight: "イベント日のエントリー併用推奨",
-                      },
+                    cover: {
+                      kicker: "洗剤をまとめ買いするなら",
+                      lead: "大容量4個セットが",
+                    },
+                    fit_checks: [
+                      "重たい洗剤を玄関で受け取りたい人",
+                      "詰め替えのストックを切らしたくない人",
+                      "買い回りの店舗数を増やしたい人",
                     ],
                   }),
                 },
@@ -242,6 +228,7 @@ export async function runPostPipeline({
     selectBestRakutenItemFn = mock ? async () => createMockSelection() : selectBestRakutenItem,
     generatePostDraftFn = generatePostDraft,
     renderCarouselCardsFn = renderCarouselCards,
+    fetchImageDataUriFn = mock ? async () => "" : fetchImageDataUri,
     pruneOldCardsFn = pruneOldCards,
     buildPublicCardUrlsFn = buildPublicCardUrls,
     publishCardsToGitFn = publishCardsToGit,
@@ -320,10 +307,13 @@ export async function runPostPipeline({
 
   let cardFiles = [];
   let tempDir = null;
-  const shouldRenderCards =
-    (targetSlot === "value" || targetSlot === "affiliate") &&
-    Array.isArray(draft.slides) &&
-    draft.slides.length > 0;
+  let slides = Array.isArray(draft.slides) ? draft.slides : [];
+  let productImage = "";
+  if (targetSlot === "affiliate" && slides.length > 0) {
+    productImage = selection?.item?.imageUrl ? await fetchImageDataUriFn(selection.item.imageUrl) : "";
+    if (!productImage) slides = slides.filter((s) => s.type !== "product");
+  }
+  const shouldRenderCards = targetSlot === "affiliate" && slides.length > 0;
 
   try {
     if (shouldRenderCards) {
@@ -337,11 +327,11 @@ export async function runPostPipeline({
       }
 
       const rendered = await renderCarouselCardsFn({
-        slides: draft.slides,
+        slides,
         slot: targetSlot,
+        productImage,
         brandName: nicheConfig.brandName || nicheConfig.themeName,
         themeName: nicheConfig.themeName,
-        itemSummary: selection?.item?.itemName || "",
         outputDir,
         now,
       });
@@ -357,7 +347,9 @@ export async function runPostPipeline({
         topicTag: draft.topicTag,
         parentText: draft.parentText,
         replyText: draft.replyText,
+        productImageEmbedded: Boolean(productImage),
         cardFiles: cardFiles.map((f) => ({
+          path: tempDir ? null : f.path,
           fileName: f.fileName,
           width: f.width,
           height: f.height,
@@ -390,8 +382,8 @@ export async function runPostPipeline({
       });
     }
 
-    if (targetSlot === "affiliate" && selection?.item?.imageUrl) {
-      imageUrls.push(selection.item.imageUrl);
+    if (targetSlot === "affiliate" && !productImage && selection?.item?.imageUrl) {
+      imageUrls.splice(imageUrls.length > 0 ? 1 : 0, 0, selection.item.imageUrl);
     }
 
     const published =

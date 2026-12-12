@@ -10,6 +10,7 @@ const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const URL_REGEX = /https?:\/\/\S+/i;
 const RAKUTEN_AFFILIATE_URL_REGEX = /https?:\/\/(hb\.afl\.rakuten\.co\.jp|a\.r10\.to)\//i;
 const PR_REGEX = /(【PR】|#PR\b)/i;
+const LEADING_PR_REGEX = /^\s*(?:【\s*PR\s*】|#PR\b|PR(?![A-Za-z]))/i;
 const WEEKDAY_MENTION_REGEX = /([月火水木金土日])曜(?:日)?/g;
 
 /**
@@ -144,8 +145,14 @@ export function validatePostDraft({
     if (URL_REGEX.test(parent)) {
       errors.push("アフィリエイト親投稿にURLを直貼りすることは禁止です");
     }
-    if (!PR_REGEX.test(parent.slice(0, 20))) {
-      errors.push("アフィリエイト親投稿の先頭20文字以内に【PR】または#PRが必要です");
+    if (LEADING_PR_REGEX.test(parent)) {
+      errors.push("アフィリエイト親投稿の冒頭に【PR】やPRを置かないでください（本文末尾の #PR で表示します）");
+    }
+    if (!PR_REGEX.test(parent)) {
+      errors.push("アフィリエイト親投稿に広告表示（#PR）が必要です");
+    }
+    if (!/(^|[\s｜|])(?:#PR|PR)(?![A-Za-z])/.test(reply)) {
+      errors.push("アフィリエイトリプライに広告表示（PR）が必要です");
     }
     if (!/\d/.test(parent)) {
       errors.push("アフィリエイト親投稿には価格・還元率・評価などの具体的な数字が必要です");
@@ -162,6 +169,9 @@ export function validatePostDraft({
     }
     if (slot === "engagement" && !/[？?]/.test(parent)) {
       errors.push("engagement スロットには読者への問いかけ（？または?）が必要です");
+    }
+    if (slot === "value" && !/[？?]\s*$/.test(parent)) {
+      errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
     }
   }
 

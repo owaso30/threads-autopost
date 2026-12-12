@@ -46,7 +46,14 @@ describe("post pipeline & pending reply recovery", async () => {
 
   it("runs engagement, value, and affiliate slots with mock deps", async () => {
     for (const slot of ["engagement", "value", "affiliate"]) {
-      const { deps, savedPosts } = baseDeps();
+      let renderCalls = 0;
+      const base = baseDeps();
+      const { deps, savedPosts } = base;
+      const render = deps.renderCarouselCardsFn;
+      deps.renderCarouselCardsFn = async (args) => {
+        renderCalls += 1;
+        return render(args);
+      };
       const res = await runPostPipeline({
         requestedSlot: slot,
         force: true,
@@ -61,8 +68,78 @@ describe("post pipeline & pending reply recovery", async () => {
       if (slot === "affiliate") {
         assert.equal(res.post.publishedImageCount, 3);
         assert.deepEqual(res.post.replyIds, ["pub-reply-1"]);
+        assert.match(res.post.parentText, /#PR$/);
+        assert.doesNotMatch(res.post.parentText, /^【PR】/);
+      } else {
+        assert.equal(renderCalls, 0);
+        assert.equal(res.post.publishedImageCount, 0);
+        assert.match(res.post.parentText, /[？?]$/);
       }
     }
+  });
+
+  async function runAffiliateCapture(extraDeps = {}) {
+    let capturedUrls = [];
+    let capturedSlides = [];
+    let capturedImage = null;
+    const prevBase = process.env.CAROUSEL_IMAGE_BASE_URL;
+    process.env.CAROUSEL_IMAGE_BASE_URL = "https://example.github.io/cards";
+    try {
+      const { deps } = baseDeps({
+        ...extraDeps,
+        renderCarouselCardsFn: async ({ slides, productImage }) => {
+          capturedSlides = slides;
+          capturedImage = productImage;
+          return {
+            files: slides.map((_, i) => ({
+              path: `/tmp/${i + 1}.png`,
+              relativePath: `docs/cards/${i + 1}.png`,
+              fileName: `${i + 1}.png`,
+              width: 1080,
+              height: 1350,
+              bytes: 20000,
+            })),
+            fontFiles: ["mock.ttf"],
+          };
+        },
+        publishCarouselPostFn: async ({ imageUrls }) => {
+          capturedUrls = imageUrls;
+          return { id: "pub-order-1", mediaTypeUsed: "CAROUSEL", publishedImageCount: imageUrls.length };
+        },
+      });
+      await runPostPipeline({
+        requestedSlot: "affiliate",
+        force: true,
+        dryRun: false,
+        mock: true,
+        now: new Date("2026-12-12T20:00:00+09:00"),
+        deps,
+      });
+    } finally {
+      if (prevBase === undefined) delete process.env.CAROUSEL_IMAGE_BASE_URL;
+      else process.env.CAROUSEL_IMAGE_BASE_URL = prevBase;
+    }
+    return { capturedUrls, capturedSlides, capturedImage };
+  }
+
+  it("renders the Rakuten product image into page 2 when it can be fetched", async () => {
+    const img = "data:image/jpeg;base64,/9j/4AAQ";
+    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture({
+      fetchImageDataUriFn: async (url) => (/thumbnail\.image\.rakuten\.co\.jp/.test(url) ? img : ""),
+    });
+    assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "product", "price", "review", "cta"]);
+    assert.equal(capturedImage, img);
+    assert.equal(capturedUrls.length, 5);
+    assert.ok(capturedUrls.every((u) => u.startsWith("https://example.github.io/cards/")));
+  });
+
+  it("falls back to the raw product photo at page 2 when the image cannot be embedded", async () => {
+    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture();
+    assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "price", "review", "cta"]);
+    assert.equal(capturedImage, "");
+    assert.equal(capturedUrls[0], "https://example.github.io/cards/1.png");
+    assert.match(capturedUrls[1], /thumbnail\.image\.rakuten\.co\.jp/);
+    assert.equal(capturedUrls.length, 5);
   });
 
   it("queues failed affiliate reply into pending_replies and recovers it later", async () => {
@@ -136,11 +213,11 @@ describe("post pipeline & pending reply recovery", async () => {
         },
       });
       await runPostPipeline({
-        requestedSlot: "value",
+        requestedSlot: "affiliate",
         force: true,
         dryRun: false,
         mock: true,
-        now: new Date("2026-12-12T12:00:00+09:00"),
+        now: new Date("2026-12-12T20:00:00+09:00"),
         deps,
       });
       assert.equal(gitCalled, true);
@@ -167,11 +244,11 @@ describe("post pipeline & pending reply recovery", async () => {
       },
     });
     await runPostPipeline({
-      requestedSlot: "value",
+      requestedSlot: "affiliate",
       force: true,
       dryRun: true,
       mock: true,
-      now: new Date("2026-12-12T12:00:00+09:00"),
+      now: new Date("2026-12-12T20:00:00+09:00"),
       deps,
     });
     assert.equal(capturedRenderArgs?.brandName, "くらしお得ラボ");

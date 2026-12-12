@@ -54,9 +54,9 @@ jobs:
 
       - name: Ensure Japanese font for @resvg/resvg-js
         run: |
-          if ! fc-list :lang=ja | grep -qi "Noto"; then
+          if [ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc ]; then
             sudo apt-get update -qq
-            sudo apt-get install -y -qq fonts-noto-cjk
+            sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
           fi
 
       - name: Resolve command and flags
@@ -117,10 +117,22 @@ jobs:
           if [ "${{ steps.cmd.outputs.dry_run }}" = "true" ]; then
             ARGS+=("--dry-run")
           fi
+          if [ "${{ steps.cmd.outputs.command }}" = "dry-run" ]; then
+            ARGS+=("--out" "${RUNNER_TEMP}/dryrun-cards")
+          fi
           node src/cli.js "${ARGS[@]}"
 
+      - name: Upload dry-run cards
+        if: steps.cmd.outputs.command == 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dryrun-cards
+          path: ${{ runner.temp }}/dryrun-cards
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Commit data and generated cards
-        if: steps.cmd.outputs.dry_run != 'true'
+        if: steps.cmd.outputs.dry_run != 'true' && steps.cmd.outputs.command != 'dry-run'
         run: |
           git add data/ docs/cards/
           if git diff --cached --quiet; then

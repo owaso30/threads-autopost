@@ -1,7 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { loadNicheConfig } from "../src/config.js";
-import { generatePostDraft, selectAffiliateAngle } from "../src/generate.js";
+import {
+  buildAffiliateReply,
+  buildAffiliateSlides,
+  buildCarouselSlides,
+  buildItemFacts,
+  finalizeAffiliateParent,
+  findUnsupportedNumbers,
+  generatePostDraft,
+  parsePackQuantity,
+  selectAffiliateAngle,
+} from "../src/generate.js";
 
 function createMockOpenAI(responses) {
   let index = 0;
@@ -51,9 +61,13 @@ describe("generatePostDraft", async () => {
 
     const valClient = createMockOpenAI([
       {
-        parentText: "お買い物マラソンで損しないための買い回り目安を整理。1店舗あたり1,000円以上で倍率が上がり、上限7,000ポイントから逆算すると合計購入額の最適ラインが見えます。",
+        parentText: "お買い物マラソンで損しないための買い回り目安を整理。1店舗あたり1,000円以上で倍率が上がります。",
         topicTag: "お得情報",
-        slides: [{ title: "上限早見表", badge: "保存版", bullets: ["1,000円以上", "最大10倍"], highlight: "上限7,000pt" }],
+      },
+      {
+        parentText: "買い回り、何店舗で止めてる？\n\n1店舗1,000円以上で倍率が上がるので\n上限ポイントから逆算すると\n無駄買いを減らせます。\n\nみんなは5店舗派？10店舗派？",
+        topicTag: "お得情報",
+        slides: [{ title: "上限早見表", bullets: ["1,000円以上"] }],
       },
     ]);
     const val = await generatePostDraft({
@@ -64,7 +78,9 @@ describe("generatePostDraft", async () => {
       openaiClient: valClient,
     });
     assert.equal(val.slot, "value");
-    assert.equal(val.slides.length, 1);
+    assert.equal(val.attempts, 2);
+    assert.match(val.parentText, /？$/);
+    assert.deepEqual(val.slides, []);
 
     const affClient = createMockOpenAI([
       {
@@ -94,8 +110,162 @@ describe("generatePostDraft", async () => {
     });
     assert.equal(aff.slot, "affiliate");
     assert.equal(aff.angle, "deal_math");
-    assert.match(aff.replyText, /hb\.afl\.rakuten\.co\.jp/);
+    assert.doesNotMatch(aff.parentText, /^【PR】|^#PR|^PR/);
+    assert.match(aff.parentText, /\n\n#PR$/);
+    assert.equal(aff.parentText.match(/PR/g).length, 1);
+    assert.match(aff.replyText, /PR｜楽天市場の商品ページ\nhttps:\/\/hb\.afl\.rakuten\.co\.jp/);
     assert.match(aff.replyText, /投稿時点の情報/);
+    assert.doesNotMatch(aff.replyText, /⤵️/);
+  });
+
+  it("builds the 5-page affiliate LP: cover, product, price, review, CTA", async () => {
+    const client = createMockOpenAI([
+      {
+        parentText: "炭酸水のケース買い、1本あたりで見てますか？\n24本で表示2,980円、実質2,709円。\n商品ページは返信に載せています。",
+        replyPitch: "ケースで玄関まで届けてほしい人向け。置き場所は先に確認を。",
+        topicTag: "楽天購入品",
+        cover: { kicker: "炭酸水をケース買いするなら", lead: "【保存版】24本が" },
+        fit_checks: ["重いケースを玄関で受け取りたい人", "ラベルをはがす手間を省きたい人", "1日3本飲む人"],
+      },
+    ]);
+    const draft = await generatePostDraft({
+      slot: "affiliate",
+      nicheConfig,
+      eventInfo,
+      item: {
+        itemName: "ラベルレス炭酸水 24本",
+        itemPrice: 2980,
+        effectivePrice: 2709,
+        pointRate: 10,
+        reviewAverage: 4.6,
+        reviewCount: 850,
+        postageFlag: 0,
+        affiliateUrl: "https://hb.afl.rakuten.co.jp/hgc/mock123/",
+      },
+      now,
+      openaiClient: client,
+    });
+    assert.deepEqual(draft.slides.map((s) => s.type), ["cover", "product", "price", "review", "cta"]);
+    const [cover, product, price, review, cta] = draft.slides;
+    assert.equal(cover.hook, "24本が\n実質2,709円");
+    assert.equal(cover.marker, "実質2,709円");
+    assert.deepEqual(cover.burst, { top: "ポイント", main: "10倍" });
+    assert.deepEqual(cover.facts.map((f) => f.value), ["2,980円", "850件", "無料"]);
+    assert.equal(product.name, "ラベルレス炭酸水 24本");
+    assert.equal(price.effective.amount, "2,709");
+    assert.deepEqual(
+      price.rows.map((r) => [r.label, r.value]),
+      [
+        ["表示価格", "2,980円"],
+        ["ポイント還元（10倍）", "−271円相当"],
+        ["実質価格", "2,709円"],
+        ["1本あたり（24本）", "約113円"],
+        ["送料", "無料"],
+      ]
+    );
+    assert.equal(review.rating, "4.6");
+    assert.equal(review.count, "850件");
+    assert.deepEqual(review.checks, ["重いケースを玄関で受け取りたい人", "ラベルをはがす手間を省きたい人"]);
+    assert.equal(cta.effective.amount, "2,709");
+    assert.match(client.calls[0].messages[1].content, /送料: 送料無料/);
+  });
+
+  it("rejects affiliate drafts that invent numbers not in the item data", async () => {
+    const client = createMockOpenAI([
+      {
+        parentText: "炭酸水が今だけ半額の1,490円。",
+        replyPitch: "ケースで届けてほしい人向け。",
+        topicTag: "楽天購入品",
+      },
+      {
+        parentText: "炭酸水24本が表示2,980円、ポイント10倍で実質2,709円。",
+        replyPitch: "ケースで届けてほしい人向け。",
+        topicTag: "楽天購入品",
+      },
+    ]);
+    const draft = await generatePostDraft({
+      slot: "affiliate",
+      nicheConfig,
+      eventInfo,
+      item: { itemName: "ラベルレス炭酸水 24本", itemPrice: 2980, effectivePrice: 2709, pointRate: 10, affiliateUrl: "https://a.r10.to/x" },
+      now,
+      openaiClient: client,
+    });
+    assert.equal(draft.attempts, 2);
+    assert.match(client.calls[1].messages[1].content, /1490/);
+  });
+
+  it("finalizes affiliate parent and reply PR disclosure placement", () => {
+    assert.equal(finalizeAffiliateParent("【PR】洗剤が実質656円"), "洗剤が実質656円\n\n#PR");
+    assert.equal(finalizeAffiliateParent("#PR 洗剤が実質656円 #PR"), "洗剤が実質656円\n\n#PR");
+    assert.equal(finalizeAffiliateParent("PREMIUM洗剤が実質656円"), "PREMIUM洗剤が実質656円\n\n#PR");
+    const reply = buildAffiliateReply("向いている人の説明 #お得", "https://a.r10.to/abc");
+    assert.equal(reply, "向いている人の説明\n\nPR｜楽天市場の商品ページ\nhttps://a.r10.to/abc\n※価格・ポイント倍率は投稿時点の情報です");
+  });
+
+  it("derives price facts only from item data", () => {
+    const facts = buildItemFacts({ itemName: "洗剤 詰め替え 4個セット", itemPrice: 3280, effectivePrice: 2624, pointRate: 20, reviewAverage: 4.65, reviewCount: 1420, postageFlag: 0 });
+    assert.deepEqual(
+      { ...facts, pack: undefined },
+      { price: 3280, effective: 2624, rate: 20, points: 656, pack: undefined, unitPrice: 656, reviewCount: 1420, rating: "4.65", freeShipping: true, hasDiscount: true }
+    );
+    assert.deepEqual(facts.pack, { count: 4, unit: "個" });
+
+    const plain = buildAffiliateSlides({ item: { itemName: "タオル", itemPrice: 1000, pointRate: 1, postageFlag: 1 } });
+    assert.equal(plain.length, 5);
+    assert.equal(plain[0].hook, "今回の注目品が\n1,000円");
+    assert.equal(plain[0].burst, null);
+    assert.deepEqual(plain[2].rows.map((r) => r.value), ["1,000円", "1倍", "別途確認"]);
+    assert.equal(plain[2].prefix, "");
+
+    const onePercent = buildAffiliateSlides({ item: { itemName: "帽子", itemPrice: 1887, effectivePrice: 1868, pointRate: 1, postageFlag: 0, reviewAverage: 4.48, reviewCount: 3465 } });
+    assert.equal(onePercent[0].hook, "今回の注目品が\n1,887円");
+    assert.deepEqual(onePercent[0].burst, { top: "", main: "送料無料" });
+    assert.deepEqual(onePercent[0].facts.at(-1), { label: "評価", value: "★4.48" });
+    assert.deepEqual(onePercent[2].rows.map((r) => r.value), ["1,887円", "1倍", "★4.48（3,465件）", "無料"]);
+    assert.equal(buildItemFacts({ itemName: "漬物 180g×2袋", itemPrice: 1080, effectivePrice: 1069, pointRate: 1 }).unitPrice, 540);
+    assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
+    assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
+  });
+
+  it("parses pack quantities and flags unsupported numbers", () => {
+    assert.deepEqual(parsePackQuantity("トイレットペーパー 12ロール入り"), { count: 12, unit: "ロール" });
+    assert.deepEqual(parsePackQuantity("炭酸水 500ml×24本"), { count: 24, unit: "本" });
+    assert.deepEqual(parsePackQuantity("洗剤 ３個セット"), { count: 3, unit: "個" });
+    assert.equal(parsePackQuantity("洗剤 詰め替え 1080ml"), null);
+
+    const item = { itemName: "洗剤 4個セット 1080ml", itemPrice: 3280, effectivePrice: 2624, pointRate: 20, reviewAverage: 4.65, reviewCount: 1420 };
+    const now = new Date("2026-12-12T12:00:00+09:00");
+    assert.deepEqual(findUnsupportedNumbers("4個で3,280円、実質2,624円・1個656円・★4.65・1,420件・1080ml・12月12日", { item, now }), []);
+    assert.deepEqual(findUnsupportedNumbers("今だけ50%オフで1,640円 https://a.r10.to/9999", { item, now }), ["50", "1640"]);
+  });
+
+  it("keeps value and engagement posts text-only (no carousel slides)", () => {
+    const parsed = {
+      cover: { kicker: "買う前に", hook: "表示価格で\n比べると損する" },
+      points: [{ heading: "手順1", note: "説明1。" }],
+    };
+    assert.deepEqual(buildCarouselSlides({ slot: "value", parsed }), []);
+    assert.deepEqual(buildCarouselSlides({ slot: "engagement", parsed }), []);
+  });
+
+  it("asks value posts for a short text with hook line and closing question", async () => {
+    const prompts = [];
+    const client = {
+      chat: {
+        completions: {
+          create: async ({ messages }) => {
+            prompts.push(messages[1].content);
+            return { choices: [{ message: { content: JSON.stringify({ parentText: "送料込みで比べてる？\n\n例えば…\n\nみんなはどっち派？", topicTag: "お得情報" }) } }] };
+          },
+        },
+      },
+    };
+    await generatePostDraft({ slot: "value", nicheConfig, eventInfo, now, openaiClient: client });
+    assert.match(prompts[0], /90〜170文字/);
+    assert.match(prompts[0], /1行目は.*20字以内のフック/);
+    assert.match(prompts[0], /「？」で終える/);
+    assert.doesNotMatch(prompts[0], /points|cover/);
   });
 
   it("retries automatically with guardrail feedback when validation fails", async () => {
