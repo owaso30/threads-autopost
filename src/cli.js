@@ -105,6 +105,7 @@ async function runLearn({ dryRun }) {
 async function runDryRun({ slot, mock }) {
   const autoMock =
     mock || !process.env.OPENAI_API_KEY || !process.env.RAKUTEN_APPLICATION_ID;
+  console.log(`[DRY-RUN] mode=${autoMock ? "mock" : "live-api"}`);
   const slots = slot === "all" ? ["engagement", "value", "affiliate"] : [slot === "auto" ? undefined : slot];
 
   const results = [];
@@ -119,8 +120,11 @@ async function runDryRun({ slot, mock }) {
     const cardSummary = (res.cardFiles || [])
       .map((c) => `${c.fileName}(${c.width}x${c.height},${c.bytes}B)`)
       .join(", ");
+    const itemLog = res.itemSummary
+      ? ` item=${res.itemSummary.itemName}(${res.itemSummary.itemPrice}円,score=${res.itemSummary.score})`
+      : "";
     console.log(
-      `[DRY-RUN] slot=${res.slot} topic=${res.topicTag} parent=${res.parentText?.length || 0}字 reply=${res.replyText?.length || 0}字 cards=${cardSummary || "none"} guardrail=${res.guardrailOk}`
+      `[DRY-RUN] slot=${res.slot} topic=${res.topicTag} parent=${res.parentText?.length || 0}字 reply=${res.replyText?.length || 0}字${itemLog} cards=${cardSummary || "none"} guardrail=${res.guardrailOk}`
     );
   }
   return results;

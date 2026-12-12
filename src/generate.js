@@ -155,7 +155,7 @@ export async function generatePostDraft({
     const completion = await client.chat.completions.create({
       model: OPENAI_MODEL,
       response_format: { type: "json_object" },
-      temperature: 0.7,
+      max_completion_tokens: 900,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
