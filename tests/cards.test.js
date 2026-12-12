@@ -67,7 +67,7 @@ describe("cards & resvg rendering", () => {
   ];
   const IMG = "data:image/png;base64,iVBORw0KGgo=";
 
-  it("builds an affiliate cover with PR label, sale burst and blurred product background", () => {
+  it("builds a text-only affiliate cover with PR label and sale burst, ignoring the product image", () => {
     const aff = buildCardSvg({ slide: affSlides[0], index: 0, slot: "affiliate", brandName: "くらしお得ラボ", themeName: "楽天お得・高コスパ日用品速報", productImage: IMG });
     assert.match(aff, /width="1080" height="1350"/);
     assert.match(aff, />PR</);
@@ -75,14 +75,14 @@ describe("cards & resvg rendering", () => {
     assert.doesNotMatch(aff, /楽天お得・高コスパ日用品速報/);
     assert.match(aff, /<tspan fill="#FFD60A">実質2,624円<\/tspan>/);
     assert.match(aff, />20倍</);
-    assert.match(aff, /<image href="data:image\/png;base64,[^"]+"[^>]*filter="url\(#bgBlur\)"/);
-    assert.match(aff, /<image href="data:image\/png;base64,[^"]+" x="0" y="0" width="1080" height="1080"[^>]*filter="url\(#photoSoft\)" mask="url\(#photoMask\)"/);
-    assert.match(aff, /fill="url\(#coverTextShade\)"/);
-    assert.doesNotMatch(aff, /fill="url\(#coverShade\)"/);
+    assert.doesNotMatch(aff, /<image/);
+    assert.match(aff, /url\(#warmScene\)/);
+    assert.match(aff, /filter="url\(#fiber\)"/);
+    assert.match(aff, />表示価格</);
+    assert.match(aff, />1,420件</);
 
-    const noImage = buildCardSvg({ slide: affSlides[0], index: 0, slot: "affiliate" });
-    assert.doesNotMatch(noImage, /<image/);
-    assert.match(noImage, /url\(#warmScene\)/);
+    const noImage = buildCardSvg({ slide: affSlides[0], index: 0, slot: "affiliate", brandName: "くらしお得ラボ", themeName: "楽天お得・高コスパ日用品速報" });
+    assert.equal(noImage, aff);
 
     const val = buildCardSvg({ slide: { type: "cover", hook: "比べ方" }, index: 0, slot: "value", brandName: "くらしお得ラボ" });
     assert.doesNotMatch(val, />PR</);
