@@ -1,7 +1,6 @@
 import OpenAI from "openai";
 import { OPENAI_MODEL } from "./config.js";
 import { sanitizeHashtags, validatePostDraft } from "./guardrails.js";
-import { extractDealSignals } from "./scoring.js";
 import { formatJstDateLabel, getJstParts } from "./time.js";
 
 export const AFFILIATE_ANGLES = [
@@ -200,6 +199,29 @@ export function parsePackQuantity(itemName = "") {
 }
 
 /**
+ * Parse an explicit volume or weight such as "1080ml" / "1.5L" / "500g".
+ * Uses the item name first, then the caption. Returns null when neither has a unit.
+ */
+export function parseCapacity(itemName = "", itemCaption = "") {
+  const match = (source) => {
+    const text = String(source)
+      .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
+      .replace(/[ｍＭ]/g, "m")
+      .replace(/[ｌＬ]/g, "l")
+      .replace(/[ｇＧ]/g, "g")
+      .replace(/[ｋＫ]/g, "k")
+      .replace(/[ｃＣ]/g, "c");
+    const found = /(\d+(?:\.\d+)?)\s*(ml|kg|cc|g|l)(?![a-z])/i.exec(text);
+    if (!found) return null;
+    const amount = found[1];
+    const raw = found[2].toLowerCase();
+    const unit = raw === "l" ? "L" : raw;
+    return { amount, unit, label: `${amount}${unit}` };
+  };
+  return match(itemName) || match(itemCaption);
+}
+
+/**
  * Deterministic price facts derived only from Rakuten item data.
  */
 export function buildItemFacts(item = {}) {
@@ -266,14 +288,6 @@ export function cleanProductName(itemName = "") {
     .slice(0, 46);
 }
 
-function pickRibbon(item, facts) {
-  const signals = extractDealSignals(item || {});
-  if (signals.hasSuperDeal) return "スーパーDEAL";
-  if (facts.freeShipping) return "送料無料";
-  if (signals.hasBulk) return "まとめ買い";
-  return "";
-}
-
 /**
  * Three cover boxes: display price, review count, rating. When the big cover price already
  * equals the display price, that box shows another Rakuten-derived fact instead.
@@ -300,7 +314,45 @@ const DEFAULT_FIT_CHECKS = [
 ];
 
 /**
- * Build the five affiliate pages: cover, product photo, price, reviews & fit, CTA.
+ * Page 2 specs from Rakuten fields only: name, pack count, capacity, shipping, reviews.
+ * Prices and the cover headline stay on the other pages.
+ */
+function buildProductSlide(item, f) {
+  const capacity = parseCapacity(item.itemName, item.itemCaption);
+  const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
+  const rows = [];
+  if (f.pack) rows.push({ key: "pack", label: "入り数", value: `${f.pack.count}${f.pack.unit}` });
+  if (capacity) rows.push({ key: "capacity", label: "容量", value: capacity.label });
+  rows.push({ key: "shipping", label: "送料", value: f.freeShipping ? "無料" : "別途" });
+  if (countText) rows.push({ key: "reviews", label: "レビュー", value: countText });
+  if (f.rating) rows.push({ key: "rating", label: "評価", value: `★${f.rating}` });
+
+  let burstKey = "";
+  let burst = null;
+  for (const key of ["pack", "capacity", "reviews", "rating", "shipping"]) {
+    const row = rows.find((r) => r.key === key);
+    if (!row) continue;
+    if (key === "shipping" && row.value !== "無料") continue;
+    burstKey = key;
+    burst = key === "shipping" ? { top: "", main: "送料無料" } : { top: row.label, main: row.value };
+    break;
+  }
+
+  const shop = String(item.shopName || "").replace(/\s+/g, " ").trim();
+  return {
+    type: "product",
+    kicker: shop ? shop.slice(0, 14) : "商品の中身",
+    name: cleanProductName(item.itemName),
+    burst,
+    facts: rows
+      .filter((r) => r.key !== burstKey)
+      .slice(0, 3)
+      .map(({ label, value }) => ({ label, value })),
+  };
+}
+
+/**
+ * Build the five affiliate pages: cover, product specs, price, reviews & fit, CTA.
  */
 export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, now = new Date() } = {}) {
   const f = buildItemFacts(item);
@@ -349,17 +401,7 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
       burst,
       facts: coverFacts,
     },
-    {
-      type: "product",
-      name: cleanProductName(item.itemName),
-      shop: item.shopName || "",
-      ribbon: pickRibbon(item, f),
-      chips: [
-        f.freeShipping ? "送料無料" : "送料別",
-        f.rate >= 2 ? `ポイント${f.rate}倍` : "",
-        f.rating && countText ? `★${f.rating}（${countText}）` : "",
-      ],
-    },
+    buildProductSlide(item, f),
     {
       type: "price",
       title: "価格とお得さ",

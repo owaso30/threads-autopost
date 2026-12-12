@@ -66,7 +66,7 @@ describe("post pipeline & pending reply recovery", async () => {
       assert.equal(res.post.slot, slot);
       assert.equal(savedPosts.length, 1);
       if (slot === "affiliate") {
-        assert.equal(res.post.publishedImageCount, 3);
+        assert.equal(res.post.publishedImageCount, 2);
         assert.deepEqual(res.post.replyIds, ["pub-reply-1"]);
         assert.match(res.post.parentText, /#PR$/);
         assert.doesNotMatch(res.post.parentText, /^【PR】/);
@@ -122,24 +122,19 @@ describe("post pipeline & pending reply recovery", async () => {
     return { capturedUrls, capturedSlides, capturedImage };
   }
 
-  it("renders the Rakuten product image into page 2 when it can be fetched", async () => {
-    const img = "data:image/jpeg;base64,/9j/4AAQ";
+  it("publishes only rendered card URLs and keeps the text product slide", async () => {
     const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture({
-      fetchImageDataUriFn: async (url) => (/thumbnail\.image\.rakuten\.co\.jp/.test(url) ? img : ""),
+      fetchImageDataUriFn: async () => {
+        throw new Error("product images must not be fetched");
+      },
     });
     assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "product", "price", "review", "cta"]);
-    assert.equal(capturedImage, img);
+    assert.equal(capturedImage, undefined);
+    assert.equal(capturedSlides[1].burst.main, "4個");
+    assert.equal(JSON.stringify(capturedSlides[1]).includes("円"), false);
     assert.equal(capturedUrls.length, 5);
     assert.ok(capturedUrls.every((u) => u.startsWith("https://example.github.io/cards/")));
-  });
-
-  it("falls back to the raw product photo at page 2 when the image cannot be embedded", async () => {
-    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture();
-    assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "price", "review", "cta"]);
-    assert.equal(capturedImage, "");
-    assert.equal(capturedUrls[0], "https://example.github.io/cards/1.png");
-    assert.match(capturedUrls[1], /thumbnail\.image\.rakuten\.co\.jp/);
-    assert.equal(capturedUrls.length, 5);
+    assert.ok(capturedUrls.every((u) => !/thumbnail\.image\.rakuten\.co\.jp|rakuten\.co\.jp/.test(u)));
   });
 
   it("queues failed affiliate reply into pending_replies and recovers it later", async () => {
