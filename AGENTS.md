@@ -6,7 +6,7 @@ Operates on a strict **70% non-affiliate (engagement/value) : 30% affiliate** ca
 
 ## Directory Layout
 - `config/` — Niche definition (`niche.json`) and Rakuten sale calendar (`sale_calendar.json`).
-- `src/` — Clean ESM modules (`config.js`, `time.js`, `events.js`, `store.js`, `schedule.js`, `guardrails.js`, `generate.js`, plus Batch 2/3 modules).
+- `src/` — Clean ESM modules (`config.js`, `time.js`, `events.js`, `store.js`, `schedule.js`, `guardrails.js`, `generate.js`, `rakuten.js`, `scoring.js`, `cards.js`, `threads.js`, `insights.js`, `analyze.js`, `post.js`, `cli.js`).
 - `data/` — Runtime JSON state (`own_posts.json`, `account_insights.json`, `playbook.json`, `winners.json`, `pending_replies.json`, `archive_bousai_own_posts.json`).
 - `docs/` — **Meta App Review static pages** (`index.html`, `privacy.html`, `terms.html`, `deletion.html`, `style.css`, `app-icon.png`) served via GitHub Pages (`main:/docs`).
 - `tests/` — `node:test` unit tests (`*.test.js`).

@@ -13,7 +13,7 @@
     "bot:learn": "node src/cli.js learn",
     "bot:insights": "node src/cli.js insights",
     "bot:analyze": "node src/cli.js analyze",
-    "bot:dry-run": "DRY_RUN=true node src/cli.js post"
+    "bot:dry-run": "node src/cli.js dry-run"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

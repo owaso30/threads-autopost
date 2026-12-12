@@ -29,9 +29,10 @@ Phase 0–3 redesign replacing legacy news/bousai bots with a niche-configurable
 - `src/cards.js`: SVG-to-PNG rendering via `@resvg/resvg-js` into `docs/cards/` (served over GitHub Pages / `CAROUSEL_IMAGE_BASE_URL`), never touching Meta review files in `docs/`.
 - `src/threads.js`: `CAROUSEL` / `IMAGE` / `TEXT` container creation, status polling, delayed affiliate reply (`REPLY_DELAY_SEC`), media insights, and account insights.
 
-### Phase 3 (Final Batch): PDCA, Insights & Automation
-- `src/insights.js` & `src/analyze.js`: Media + account insights collection; updates `playbook.json` only when `sampleSize >= minSampleGate` (10) and `views >= minWinViews` (200).
-- `src/cli.js` & `.github/workflows/threads-bot.yml`: Unified CLI entrypoint and scheduled GitHub Actions workflow.
+### Phase 3: PDCA, Insights & Automation
+- `src/insights.js` & `src/analyze.js`: Media + account insights collection with self-reply exclusion (`organicReplies`) and slot-separated verdicts (`win`/`neutral`/`lose`/`pending`); updates `playbook.json` and `winners.json` only when `sampleSize >= minSampleGate` (10) and `views >= minWinViews` (200).
+- `src/post.js`: Unified 3-slot posting pipeline (`runPostPipeline`), pending reply recovery queue (`processPendingReplies`), and `docs/cards/` git publishing (`publishCardsToGit`).
+- `src/cli.js` & `.github/workflows/threads-bot.yml`: Unified CLI entrypoint (`post`, `learn`, `insights`, `analyze`, `dry-run`) and scheduled GitHub Actions workflow.
 
 ## Data Schemas (`data/`, `version: 2`)
 - `own_posts.json`: `{ version: 2, posts: [...] }`

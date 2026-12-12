@@ -1,0 +1,155 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { loadNicheConfig, loadSaleCalendar } from "../src/config.js";
+import { processPendingReplies, runPostPipeline } from "../src/post.js";
+
+describe("post pipeline & pending reply recovery", async () => {
+  const nicheConfig = await loadNicheConfig();
+  const calendar = await loadSaleCalendar();
+
+  function baseDeps(overrides = {}) {
+    const savedPosts = [];
+    const savedPending = [];
+    return {
+      savedPosts,
+      savedPending,
+      deps: {
+        loadNicheConfigFn: async () => nicheConfig,
+        loadSaleCalendarFn: async () => calendar,
+        loadOwnPostsFn: async () => [],
+        saveOwnPostsFn: async (posts) => {
+          savedPosts.splice(0, savedPosts.length, ...posts);
+        },
+        loadPendingRepliesFn: async () => [],
+        savePendingRepliesFn: async (items) => {
+          savedPending.splice(0, savedPending.length, ...items);
+        },
+        pruneOldCardsFn: async () => ({ deleted: [] }),
+        renderCarouselCardsFn: async () => ({
+          files: [
+            { path: "/tmp/1.png", relativePath: "docs/cards/1.png", fileName: "1.png", width: 1080, height: 1350, bytes: 20000 },
+            { path: "/tmp/2.png", relativePath: "docs/cards/2.png", fileName: "2.png", width: 1080, height: 1350, bytes: 20000 },
+          ],
+          fontFiles: ["mock.ttf"],
+        }),
+        publishSinglePostFn: async () => ({ id: "pub-single-1", mediaTypeUsed: "TEXT", publishedImageCount: 0 }),
+        publishCarouselPostFn: async ({ imageUrls }) => ({
+          id: "pub-carousel-1",
+          mediaTypeUsed: "CAROUSEL",
+          publishedImageCount: imageUrls.length,
+        }),
+        publishReplyFn: async () => ({ id: "pub-reply-1", mediaTypeUsed: "TEXT", publishedImageCount: 0 }),
+        ...overrides,
+      },
+    };
+  }
+
+  it("runs engagement, value, and affiliate slots with mock deps", async () => {
+    for (const slot of ["engagement", "value", "affiliate"]) {
+      const { deps, savedPosts } = baseDeps();
+      const res = await runPostPipeline({
+        requestedSlot: slot,
+        force: true,
+        dryRun: false,
+        mock: true,
+        now: new Date("2026-12-12T20:00:00+09:00"),
+        deps,
+      });
+      assert.equal(res.status, "published");
+      assert.equal(res.post.slot, slot);
+      assert.equal(savedPosts.length, 1);
+      if (slot === "affiliate") {
+        assert.equal(res.post.publishedImageCount, 3);
+        assert.deepEqual(res.post.replyIds, ["pub-reply-1"]);
+      }
+    }
+  });
+
+  it("queues failed affiliate reply into pending_replies and recovers it later", async () => {
+    const { deps, savedPending } = baseDeps({
+      publishReplyFn: async () => {
+        throw new Error("temporary network error");
+      },
+    });
+
+    const res = await runPostPipeline({
+      requestedSlot: "affiliate",
+      force: true,
+      dryRun: false,
+      mock: true,
+      now: new Date("2026-12-12T20:00:00+09:00"),
+      deps,
+    });
+    assert.equal(res.status, "published");
+    assert.deepEqual(res.post.replyIds, []);
+    assert.equal(savedPending.length, 1);
+    assert.equal(savedPending[0].parentId, "pub-carousel-1");
+
+    const recovery = await processPendingReplies({
+      pendingReplies: [
+        ...savedPending,
+        { parentId: "expired", replyText: "old", attempts: 3, createdAt: "2026-12-12T10:00:00+09:00" },
+      ],
+      now: new Date("2026-12-12T20:30:00+09:00"),
+      publishReplyFn: async () => ({ id: "recovered-reply-1" }),
+    });
+    assert.equal(recovery.succeeded.length, 1);
+    assert.equal(recovery.succeeded[0].replyId, "recovered-reply-1");
+    assert.equal(recovery.remaining.length, 0);
+    assert.equal(recovery.dropped.length, 1);
+  });
+
+  it("skips safely when no eligible Rakuten item is found", async () => {
+    const { deps, savedPosts } = baseDeps({
+      selectBestRakutenItemFn: async () => null,
+    });
+    const res = await runPostPipeline({
+      requestedSlot: "affiliate",
+      force: true,
+      dryRun: false,
+      mock: false,
+      now: new Date("2026-12-12T20:00:00+09:00"),
+      deps,
+    });
+    assert.equal(res.status, "skipped");
+    assert.equal(res.reason, "no_eligible_rakuten_item");
+    assert.equal(savedPosts.length, 0);
+  });
+
+  it("calls publishCardsToGit hook when PUBLISH_CARDS_TO_GIT=true", async () => {
+    const prevPub = process.env.PUBLISH_CARDS_TO_GIT;
+    const prevBase = process.env.CAROUSEL_IMAGE_BASE_URL;
+    process.env.PUBLISH_CARDS_TO_GIT = "true";
+    process.env.CAROUSEL_IMAGE_BASE_URL = "";
+
+    let gitCalled = false;
+    let capturedUrls = [];
+    try {
+      const { deps } = baseDeps({
+        publishCardsToGitFn: async () => {
+          gitCalled = true;
+          return "deadbeef";
+        },
+        publishCarouselPostFn: async ({ imageUrls }) => {
+          capturedUrls = imageUrls;
+          return { id: "pub-git-1", mediaTypeUsed: "CAROUSEL", publishedImageCount: imageUrls.length };
+        },
+      });
+      await runPostPipeline({
+        requestedSlot: "value",
+        force: true,
+        dryRun: false,
+        mock: true,
+        now: new Date("2026-12-12T12:00:00+09:00"),
+        deps,
+      });
+      assert.equal(gitCalled, true);
+      assert.match(capturedUrls[0], /raw\.githubusercontent\.com\/owaso30\/threads-autopost\/deadbeef\/docs\/cards\/1\.png/);
+    } finally {
+      if (prevPub === undefined) delete process.env.PUBLISH_CARDS_TO_GIT;
+      else process.env.PUBLISH_CARDS_TO_GIT = prevPub;
+      if (prevBase === undefined) delete process.env.CAROUSEL_IMAGE_BASE_URL;
+      else process.env.CAROUSEL_IMAGE_BASE_URL = prevBase;
+    }
+  });
+});
