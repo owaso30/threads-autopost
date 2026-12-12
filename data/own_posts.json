@@ -1,6 +1,40 @@
 {
   "posts": [
     {
+      "id": "18122796262997646",
+      "replyIds": [
+        "18447306082196896"
+      ],
+      "postedAt": "2026-12-12T05:53:43.266Z",
+      "hook": "これ、土曜に置いとくやつ。\n家の空気変わるのに、見た目が思ったよりすっきりしてる。\n水まわりが不安な日でも、これがあるだけで気持ちが落ち着く。\nしまい込むものじゃなくて、手の届く場所に置けるのがいい。\nいざって時の面倒を、先にひとつ減らせる感じ。",
+      "reply": "思ったよりゴツくなくて、置きっぱなしの圧が少ないのがまず好き。出しやすい場所にあるだけで、気持ちのハードルがかなり下がる。こういうのって使う日が来ないのが一番なんだけど、ある家の安心感はちゃんと違う。友達にも「それ置いとくの賢いね」って言われそうなタイプ。暮らしの邪魔をしないのに、ちゃんと頼れる感じがある\nAmazon ⤵️\nhttps://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%88%E3%82%A4%E3%83%AC+%E9%98%B2%E7%81%BD&tag=growfolio-22\n#PR #防災",
+      "productPitch": "思ったよりゴツくなくて、置きっぱなしの圧が少ないのがまず好き。出しやすい場所にあるだけで、気持ちのハードルがかなり下がる。こういうのって使う日が来ないのが一番なんだけど、ある家の安心感はちゃんと違う。友達にも「それ置いとくの賢いね」って言われそうなタイプ。暮らしの邪魔をしないのに、ちゃんと頼れる感じがある",
+      "topicTag": "防災",
+      "productId": "trend-28ecdf545d",
+      "productName": "ポータブル防災トイレ",
+      "itemName": "ポータブル防災トイレ",
+      "category": "gear",
+      "network": "amazon",
+      "preferredNetwork": "amazon",
+      "fallback": false,
+      "affiliateUrl": "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%83%88%E3%82%A4%E3%83%AC+%E9%98%B2%E7%81%BD&tag=growfolio-22",
+      "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/pykespeak/cabinet/top/p0244_top_0228-7r-4b.jpg?_ex=800x800",
+      "keywords": {
+        "rakuten": "ポータブルトイレ 防災",
+        "amazon": "ポータブルトイレ 防災"
+      },
+      "trendSource": "feed",
+      "reuseFrom": null,
+      "generation": 1,
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "clicks": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18142571419732573",
       "replyIds": [
         "18132070579882958"
