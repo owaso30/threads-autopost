@@ -8,8 +8,6 @@ import {
   buildPublicCardUrls,
   escapeXml,
   estimateTextWidth,
-  fetchImageDataUri,
-  imageBufferToDataUri,
   normalizeSlide,
   pruneOldCards,
   renderCarouselCards,
@@ -54,7 +52,17 @@ describe("cards & resvg rendering", () => {
       burst: { top: "ポイント", main: "20倍" },
       facts: [{ label: "表示価格", value: "3,280円" }, { label: "レビュー", value: "1,420件" }, { label: "送料", value: "無料" }],
     },
-    { type: "product", name: "高濃度 洗濯洗剤 4個セット", shop: "楽天24", ribbon: "スーパーDEAL", chips: ["送料無料", "ポイント20倍"] },
+    {
+      type: "product",
+      kicker: "楽天24",
+      name: "高濃度 洗濯洗剤 4個セット",
+      burst: { top: "入り数", main: "4個" },
+      facts: [
+        { label: "容量", value: "1080ml" },
+        { label: "送料", value: "無料" },
+        { label: "レビュー", value: "1,420件" },
+      ],
+    },
     {
       type: "price",
       prefix: "実質",
@@ -88,21 +96,34 @@ describe("cards & resvg rendering", () => {
     assert.doesNotMatch(val, />PR</);
   });
 
-  it("renders product, price, review and CTA affiliate pages from slide data", () => {
+  it("renders a text-only product page and keeps price, review, and CTA free of images", () => {
     const [, product, price, review, cta] = affSlides.map((slide, index) =>
       buildCardSvg({ slide, index, slot: "affiliate", productImage: IMG })
     );
-    assert.match(product, /今回紹介する商品/);
-    assert.match(product, /スーパーDEAL/);
-    assert.match(product, /<image href="data:image\/png/);
+    assert.match(product, /url\(#warmScene\)/);
+    assert.match(product, /filter="url\(#fiber\)"/);
+    assert.match(product, /楽天24/);
+    assert.match(product, /高濃度 洗濯洗剤/);
+    assert.match(product, />4個</);
+    assert.match(product, />1080ml</);
+    assert.match(product, />無料</);
+    assert.match(product, />1,420件</);
+    assert.equal((product.match(/<polygon /g) || []).length, 1);
+    assert.doesNotMatch(product, /<image/);
+    assert.doesNotMatch(product, /円/);
+    assert.doesNotMatch(product, /今回紹介する商品/);
     assert.match(price, />2,624</);
     assert.match(price, /ポイント込みの実質価格/);
     assert.match(price, /fill="#FFF1DF"/);
+    assert.doesNotMatch(price, /<image/);
     assert.match(review, />4.65</);
     assert.match(review, /clipPath id="ratingClip"/);
     assert.match(review, /重い洗剤を玄関で受け取りたい人/);
+    assert.doesNotMatch(review, /<image/);
     assert.match(cta, /<tspan fill="#FFD60A">返信欄<\/tspan>/);
     assert.match(cta, /保存して比較にも使えます/);
+    assert.doesNotMatch(cta, /<image/);
+    assert.match(cta, /url\(#warmScene\)/);
   });
 
   it("renders value point and CTA pages, and maps legacy bullet slides to points", () => {
@@ -159,21 +180,6 @@ describe("cards & resvg rendering", () => {
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
     }
-  });
-
-  it("embeds images as data URIs and degrades to empty on fetch failure", async () => {
-    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2]);
-    assert.match(imageBufferToDataUri(png), /^data:image\/png;base64,/);
-    assert.match(imageBufferToDataUri(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46])), /^data:image\/jpeg;base64,/);
-    assert.equal(imageBufferToDataUri(Buffer.from("not an image")), "");
-
-    const ok = await fetchImageDataUri("https://thumbnail.image.rakuten.co.jp/x.jpg", {
-      fetchFn: async () => ({ ok: true, arrayBuffer: async () => png }),
-    });
-    assert.match(ok, /^data:image\/png;base64,/);
-    assert.equal(await fetchImageDataUri("https://x/y.jpg", { fetchFn: async () => ({ ok: false }) }), "");
-    assert.equal(await fetchImageDataUri("https://x/y.jpg", { fetchFn: async () => { throw new Error("boom"); } }), "");
-    assert.equal(await fetchImageDataUri(""), "");
   });
 
   it("prunes only YYYYMMDD-*.png older than 14 days", async () => {

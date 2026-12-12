@@ -5,7 +5,6 @@ import path from "node:path";
 import { promisify } from "node:util";
 import {
   buildPublicCardUrls,
-  fetchImageDataUri,
   pruneOldCards,
   renderCarouselCards,
 } from "./cards.js";
@@ -228,7 +227,6 @@ export async function runPostPipeline({
     selectBestRakutenItemFn = mock ? async () => createMockSelection() : selectBestRakutenItem,
     generatePostDraftFn = generatePostDraft,
     renderCarouselCardsFn = renderCarouselCards,
-    fetchImageDataUriFn = mock ? async () => "" : fetchImageDataUri,
     pruneOldCardsFn = pruneOldCards,
     buildPublicCardUrlsFn = buildPublicCardUrls,
     publishCardsToGitFn = publishCardsToGit,
@@ -307,12 +305,7 @@ export async function runPostPipeline({
 
   let cardFiles = [];
   let tempDir = null;
-  let slides = Array.isArray(draft.slides) ? draft.slides : [];
-  let productImage = "";
-  if (targetSlot === "affiliate" && slides.length > 0) {
-    productImage = selection?.item?.imageUrl ? await fetchImageDataUriFn(selection.item.imageUrl) : "";
-    if (!productImage) slides = slides.filter((s) => s.type !== "product");
-  }
+  const slides = Array.isArray(draft.slides) ? draft.slides : [];
   const shouldRenderCards = targetSlot === "affiliate" && slides.length > 0;
 
   try {
@@ -329,7 +322,6 @@ export async function runPostPipeline({
       const rendered = await renderCarouselCardsFn({
         slides,
         slot: targetSlot,
-        productImage,
         brandName: nicheConfig.brandName || nicheConfig.themeName,
         themeName: nicheConfig.themeName,
         outputDir,
@@ -347,7 +339,6 @@ export async function runPostPipeline({
         topicTag: draft.topicTag,
         parentText: draft.parentText,
         replyText: draft.replyText,
-        productImageEmbedded: Boolean(productImage),
         cardFiles: cardFiles.map((f) => ({
           path: tempDir ? null : f.path,
           fileName: f.fileName,
@@ -380,10 +371,6 @@ export async function runPostPipeline({
         commitSha,
         baseUrlOverride,
       });
-    }
-
-    if (targetSlot === "affiliate" && !productImage && selection?.item?.imageUrl) {
-      imageUrls.splice(imageUrls.length > 0 ? 1 : 0, 0, selection.item.imageUrl);
     }
 
     const published =

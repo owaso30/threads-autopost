@@ -1,6 +1,4 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { imageBufferToDataUri } from "./cards.js";
 import { analyzePlaybook } from "./analyze.js";
 import { loadNicheConfig } from "./config.js";
 import { refreshAccountInsights, refreshPostInsights } from "./insights.js";
@@ -26,14 +24,10 @@ function parseArgs(argv) {
   let dryRun = process.env.DRY_RUN === "true";
   let mock = false;
   let outDir = "";
-  let image = "";
 
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
-    if (a === "--image" && args[i + 1]) {
-      image = args[i + 1];
-      i += 1;
-    } else if (a === "--out" && args[i + 1]) {
+    if (a === "--out" && args[i + 1]) {
       outDir = args[i + 1];
       i += 1;
     } else if (a.startsWith("--out=")) {
@@ -49,7 +43,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { command, slot, force, dryRun, mock, outDir, image };
+  return { command, slot, force, dryRun, mock, outDir };
 }
 
 async function runInsights() {
@@ -115,7 +109,7 @@ async function runLearn({ dryRun }) {
   return runAnalyze();
 }
 
-async function runDryRun({ slot, mock, outDir, image }) {
+async function runDryRun({ slot, mock, outDir }) {
   const autoMock =
     mock || !process.env.OPENAI_API_KEY || !process.env.RAKUTEN_APPLICATION_ID;
   console.log(`[DRY-RUN] mode=${autoMock ? "mock" : "live-api"}`);
@@ -123,10 +117,6 @@ async function runDryRun({ slot, mock, outDir, image }) {
 
   const deps = {};
   if (outDir) deps.cardOutputDir = path.resolve(outDir);
-  if (image) {
-    const dataUri = imageBufferToDataUri(await readFile(image));
-    deps.fetchImageDataUriFn = async () => dataUri;
-  }
 
   const results = [];
   for (const target of slots) {
@@ -156,7 +146,7 @@ async function runDryRun({ slot, mock, outDir, image }) {
 }
 
 async function main() {
-  const { command, slot, force, dryRun, mock, outDir, image } = parseArgs(process.argv);
+  const { command, slot, force, dryRun, mock, outDir } = parseArgs(process.argv);
   const requestedSlot = slot === "auto" ? undefined : slot;
 
   switch (command) {
@@ -175,7 +165,7 @@ async function main() {
       await runLearn({ dryRun });
       return;
     case "dry-run":
-      await runDryRun({ slot, mock, outDir, image });
+      await runDryRun({ slot, mock, outDir });
       return;
     default:
       throw new Error(`不明なコマンド: ${command} (post|learn|insights|analyze|dry-run)`);

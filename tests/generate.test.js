@@ -9,6 +9,7 @@ import {
   finalizeAffiliateParent,
   findUnsupportedNumbers,
   generatePostDraft,
+  parseCapacity,
   parsePackQuantity,
   selectAffiliateAngle,
 } from "../src/generate.js";
@@ -159,6 +160,15 @@ describe("generatePostDraft", async () => {
       ]
     );
     assert.equal(product.name, "ラベルレス炭酸水 24本");
+    assert.equal(product.kicker, "商品の中身");
+    assert.deepEqual(product.burst, { top: "入り数", main: "24本" });
+    assert.deepEqual(product.facts, [
+      { label: "送料", value: "無料" },
+      { label: "レビュー", value: "850件" },
+      { label: "評価", value: "★4.6" },
+    ]);
+    assert.equal(JSON.stringify(product).includes("円"), false);
+    assert.equal(JSON.stringify(product).includes("2,709"), false);
     assert.equal(price.effective.amount, "2,709");
     assert.deepEqual(
       price.rows.map((r) => [r.label, r.value]),
@@ -222,6 +232,10 @@ describe("generatePostDraft", async () => {
     assert.equal(plain.length, 5);
     assert.equal(plain[0].hook, "今回の注目品が\n1,000円");
     assert.equal(plain[0].burst, null);
+    assert.equal(plain[1].name, "タオル");
+    assert.equal(plain[1].burst, null);
+    assert.deepEqual(plain[1].facts, [{ label: "送料", value: "別途" }]);
+    assert.equal(JSON.stringify(plain[1]).includes("円"), false);
     assert.deepEqual(plain[2].rows.map((r) => r.value), ["1,000円", "1倍", "別途確認"]);
     assert.equal(plain[2].prefix, "");
 
@@ -238,6 +252,30 @@ describe("generatePostDraft", async () => {
     );
     const packed = buildAffiliateSlides({ item: { itemName: "洗剤 4個セット", itemPrice: 2000, pointRate: 1, postageFlag: 0, reviewAverage: 4.5, reviewCount: 120 } });
     assert.deepEqual(packed[0].facts[0], { label: "1個あたり", value: "約500円" });
+    assert.deepEqual(packed[1].burst, { top: "入り数", main: "4個" });
+    assert.equal(JSON.stringify(packed[1]).includes("500"), false);
+    assert.equal(JSON.stringify(packed[1]).includes("円"), false);
+    const sized = buildAffiliateSlides({
+      item: {
+        itemName: "柔軟剤 1080ml×4個",
+        itemCaption: "詰め替え",
+        itemPrice: 2000,
+        pointRate: 1,
+        postageFlag: 1,
+        reviewAverage: 4.2,
+        reviewCount: 30,
+        shopName: "楽天24",
+      },
+    });
+    assert.equal(sized[1].kicker, "楽天24");
+    assert.equal(sized[1].name, "柔軟剤 1080ml×4個");
+    assert.deepEqual(sized[1].burst, { top: "入り数", main: "4個" });
+    assert.deepEqual(sized[1].facts, [
+      { label: "容量", value: "1080ml" },
+      { label: "送料", value: "別途" },
+      { label: "レビュー", value: "30件" },
+    ]);
+    assert.equal(JSON.stringify(sized[1]).includes("円"), false);
     assert.deepEqual(packed[0].burst, { top: "", main: "送料無料" });
     assert.ok(!plain[0].facts.some((f) => f.label === "表示価格"));
     assert.deepEqual(plain[0].facts.map((f) => f.label), ["送料", "ポイント"]);
@@ -252,6 +290,12 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(parsePackQuantity("炭酸水 500ml×24本"), { count: 24, unit: "本" });
     assert.deepEqual(parsePackQuantity("洗剤 ３個セット"), { count: 3, unit: "個" });
     assert.equal(parsePackQuantity("洗剤 詰め替え 1080ml"), null);
+    assert.deepEqual(parseCapacity("洗剤 詰め替え 1080ml"), { amount: "1080", unit: "ml", label: "1080ml" });
+    assert.deepEqual(parseCapacity("炭酸水 500ml×24本"), { amount: "500", unit: "ml", label: "500ml" });
+    assert.deepEqual(parseCapacity("水 ５００ｍｌ"), { amount: "500", unit: "ml", label: "500ml" });
+    assert.deepEqual(parseCapacity("お茶 1.5L"), { amount: "1.5", unit: "L", label: "1.5L" });
+    assert.deepEqual(parseCapacity("洗剤", "内容量 2kg"), { amount: "2", unit: "kg", label: "2kg" });
+    assert.equal(parseCapacity("タオル"), null);
 
     const item = { itemName: "洗剤 4個セット 1080ml", itemPrice: 3280, effectivePrice: 2624, pointRate: 20, reviewAverage: 4.65, reviewCount: 1420 };
     const now = new Date("2026-12-12T12:00:00+09:00");

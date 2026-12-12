@@ -258,7 +258,6 @@ function defs() {
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.3  0.14 0 0 0 -0.04"/>
     </filter>
     <pattern id="specks" width="180" height="180" patternUnits="userSpaceOnUse">${SPECKS}</pattern>
-    <filter id="bgBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
     <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
     <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
@@ -266,11 +265,6 @@ function defs() {
       <feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <linearGradient id="coverShade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#140B07" stop-opacity="0.78"/>
-      <stop offset="0.55" stop-color="#1A0D08" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#6E0B10" stop-opacity="0.88"/>
-    </linearGradient>
     <linearGradient id="warmScene" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#F0592A"/>
       <stop offset="0.5" stop-color="#C21E1E"/>
@@ -286,14 +280,6 @@ function paperBackground() {
   return `<rect width="${W}" height="${H}" fill="${C.paper}"/>
   <rect width="${W}" height="${H}" filter="url(#fiber)"/>
   <rect width="${W}" height="${H}" fill="url(#specks)"/>`;
-}
-
-function photoBackground(productImage) {
-  if (!productImage) return sceneBackground();
-  return `<rect width="${W}" height="${H}" fill="#2A1712"/>
-  <image href="${productImage}" x="-160" y="-160" width="${W + 320}" height="${H + 320}" preserveAspectRatio="xMidYMid slice" filter="url(#bgBlur)"/>
-  <rect width="${W}" height="${H}" fill="url(#coverShade)"/>
-  <rect width="${W}" height="${H}" fill="url(#specks)" opacity="0.6"/>`;
 }
 
 function coverBackground() {
@@ -405,15 +391,6 @@ function priceTag(x, y, text, { rotate = -5 } = {}) {
   </g>`;
 }
 
-function cornerRibbon(x, y, text) {
-  const size = 30;
-  return `<g transform="translate(${x} ${y})">
-    <polygon points="0,96 96,0 190,0 0,190" fill="${C.red}"/>
-    <polygon points="0,190 190,0 190,12 12,190" fill="${C.deepRed}"/>
-    ${t({ x: 0, y: 10, size, weight: 900, fill: C.white, anchor: "middle", transform: "translate(72 84) rotate(-45)", content: escapeXml(text) })}
-  </g>`;
-}
-
 function speechBubble(cx, y, text, { fill = C.yellow, color = C.ink, size = 38, tail = "down" } = {}) {
   const w = estimateTextWidth(text, size) + 80;
   const h = size + 46;
@@ -487,20 +464,6 @@ function tableRows(x, y, w, rows, { rowH = 92, labelSize = 32, valueSize = 40 } 
   return parts.join("\n  ");
 }
 
-function chips(x, y, labels, { size = 28, dark = false } = {}) {
-  let cursor = x;
-  return labels
-    .filter(Boolean)
-    .map((label) => {
-      const w = estimateTextWidth(label, size) + 44;
-      const svg = `<rect x="${cursor.toFixed(0)}" y="${y}" width="${w.toFixed(0)}" height="${size + 28}" rx="${(size + 28) / 2}" fill="${dark ? "#FFFFFF" : C.cream}" fill-opacity="${dark ? 0.14 : 1}" stroke="${dark ? C.white : C.red}" stroke-opacity="${dark ? 0.5 : 1}" stroke-width="2"/>
-  ${t({ x: cursor + 22, y: y + size + 4, size, weight: 900, fill: dark ? C.white : C.red, content: escapeXml(label) })}`;
-      cursor += w + 14;
-      return svg;
-    })
-    .join("\n  ");
-}
-
 function bigPrice(x, y, { prefix = "", amount = "", unit = "円", size = 180, color = C.red, base = C.ink, anchor = "start" }) {
   const spans = [
     prefix ? `<tspan font-size="${Math.round(size * 0.36)}" fill="${base}">${escapeXml(prefix)}</tspan>` : "",
@@ -557,33 +520,48 @@ function buildAffiliateCover(s, ctx) {
 }
 
 function buildProductPage(s, ctx) {
-  const parts = [paperBackground()];
-  const band = headerBand({ eyebrow: "ITEM", title: "今回紹介する商品" });
-  parts.push(band.svg);
+  const L = { kickerY: 150, nameTop: 330, nameMax: 84, burst: [W - 210, 790, 150], factsY: 1010, factsH: 190 };
+  const parts = [coverBackground()];
+  if (s.kicker) parts.push(tag(s.kicker, M, L.kickerY).svg);
 
-  const size = 660;
-  const cardX = (W - size - 60) / 2;
-  const cardY = band.bottom + 44;
-  parts.push(card(cardX, cardY, size + 60, size + 60, { rx: 28 }));
-  if (ctx.productImage) {
+  const lines = clampLines(wrapJapaneseText(s.name || "", 13), 3).filter((line) => line);
+  const size = lines.length > 0 ? fitSize(lines, L.nameMax, 52) : 52;
+  lines.forEach((line, i) => {
     parts.push(
-      `<image href="${ctx.productImage}" x="${cardX + 30}" y="${cardY + 30}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`
+      t({
+        x: M,
+        y: L.nameTop + size + i * size * 1.22,
+        size,
+        weight: 900,
+        fill: C.white,
+        spacing: -0.02,
+        content: escapeXml(line),
+      })
     );
-  }
-  if (s.ribbon) parts.push(cornerRibbon(cardX, cardY, s.ribbon));
-
-  let y = cardY + size + 60 + 64;
-  const nameLines = clampLines(wrapJapaneseText(s.name || "", 22), 2);
-  nameLines.forEach((line, i) => {
-    parts.push(t({ x: M, y: y + i * 54, size: 40, weight: 900, content: escapeXml(line) }));
   });
-  y += (nameLines.length - 1) * 54 + 48;
-  if (s.shop) {
-    parts.push(t({ x: M, y, size: 28, weight: 500, fill: C.sub, content: escapeXml(s.shop) }));
-    y += 24;
+
+  if (s.burst?.main) {
+    const [cx, cy, r] = L.burst;
+    parts.push(starburst(cx, cy, { top: s.burst.top, main: s.burst.main, r }));
   }
-  parts.push(chips(M, Math.min(y + 14, 1210), s.chips || []));
-  parts.push(footer(ctx.footerLabel));
+
+  const facts = (s.facts || []).slice(0, 3);
+  if (facts.length > 0) {
+    const gap = 16;
+    const bw = (CW - gap * (facts.length - 1)) / facts.length;
+    const top = L.factsY;
+    facts.forEach((fact, i) => {
+      const x = M + i * (bw + gap);
+      const valueSize = Math.min(48, Math.floor((bw - 40) / Math.max(estimateTextWidth(fact.value, 1), 0.01)));
+      parts.push(
+        `<rect x="${x.toFixed(0)}" y="${top}" width="${bw.toFixed(0)}" height="${L.factsH}" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
+        t({ x: x + bw / 2, y: top + L.factsH * 0.34, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(fact.label) }),
+        t({ x: x + bw / 2, y: top + L.factsH * 0.34 + 74, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(fact.value) })
+      );
+    });
+  }
+
+  parts.push(footer(ctx.footerLabel, { dark: true, arrow: true }));
   return parts;
 }
 
@@ -690,7 +668,7 @@ function buildReviewPage(s, ctx) {
 }
 
 function buildAffiliateCta(s, ctx) {
-  const parts = [photoBackground(ctx.productImage)];
+  const parts = [sceneBackground()];
   parts.push(tag(s.kicker || "最後に", M, 140).svg);
 
   const lines = String(s.headline || "").split(/\n/).filter(Boolean).slice(0, 2);
@@ -704,14 +682,7 @@ function buildAffiliateCta(s, ctx) {
   const cardY = 560;
   const cardH = 400;
   parts.push(card(M, cardY, CW, cardH, { rx: 28 }));
-  let textX = M + 48;
-  if (ctx.productImage) {
-    parts.push(
-      `<rect x="${M + 32}" y="${cardY + 32}" width="336" height="336" rx="20" fill="${C.cream}"/>`,
-      `<image href="${ctx.productImage}" x="${M + 44}" y="${cardY + 44}" width="312" height="312" preserveAspectRatio="xMidYMid meet"/>`
-    );
-    textX = M + 400;
-  }
+  const textX = M + 48;
   const textW = M + CW - 40 - textX;
   const amount = s.effective?.amount || "";
   const prefix = s.prefix ?? "実質";
@@ -887,49 +858,17 @@ export function buildCardSvg({
   slot = "value",
   brandName = "",
   themeName = "くらしお得ラボ",
-  productImage = "",
 } = {}) {
   const footerLabel = String(brandName || themeName || "").slice(0, 28);
   const normalized = normalizeSlide(slide);
   const table = BUILDERS[slot === "affiliate" ? "affiliate" : "value"];
   const builder = table[normalized.type] || buildValuePoint;
-  const parts = builder(normalized, { index, footerLabel, productImage });
+  const parts = builder(normalized, { index, footerLabel });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   ${defs()}
   ${parts.filter(Boolean).join("\n  ")}
 </svg>`;
-}
-
-/**
- * Convert image bytes (PNG/JPEG/GIF) into a data URI usable inside the SVG, or "" if unsupported.
- */
-export function imageBufferToDataUri(buffer) {
-  if (!buffer || buffer.length < 8) return "";
-  const b = buffer;
-  let mime = "";
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) mime = "image/png";
-  else if (b[0] === 0xff && b[1] === 0xd8) mime = "image/jpeg";
-  else if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) mime = "image/gif";
-  if (!mime) return "";
-  return `data:${mime};base64,${Buffer.from(b).toString("base64")}`;
-}
-
-/**
- * Download a product image and return it as a data URI ("" on any failure).
- */
-export async function fetchImageDataUri(url, { fetchFn = fetch, timeoutMs = 10000 } = {}) {
-  if (!url) return "";
-  try {
-    const res = await fetchFn(url, {
-      headers: { Accept: "image/jpeg,image/png;q=0.9,*/*;q=0.5" },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) return "";
-    return imageBufferToDataUri(Buffer.from(await res.arrayBuffer()));
-  } catch {
-    return "";
-  }
 }
 
 /**
@@ -940,7 +879,6 @@ export async function renderCarouselCards({
   slot = "value",
   brandName = "",
   themeName = "くらしお得ラボ",
-  productImage = "",
   outputDir = "docs/cards",
   prefix = "",
   now = new Date(),
@@ -966,7 +904,6 @@ export async function renderCarouselCards({
       slot,
       brandName,
       themeName,
-      productImage,
     });
 
     const resvg = new Resvg(svg, {
