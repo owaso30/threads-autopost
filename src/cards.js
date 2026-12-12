@@ -260,6 +260,24 @@ function defs() {
     <pattern id="specks" width="180" height="180" patternUnits="userSpaceOnUse">${SPECKS}</pattern>
     <filter id="bgBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
     <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="photoSoft" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <linearGradient id="photoFade" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="820">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="photoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <rect width="${W}" height="${H}" fill="url(#photoFade)"/>
+    </mask>
+    <linearGradient id="coverTopShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#140B07" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#140B07" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coverTextShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#140B07" stop-opacity="0"/>
+      <stop offset="0.14" stop-color="#140B07" stop-opacity="0.7"/>
+      <stop offset="0.28" stop-color="#140B07" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#3A0A0C" stop-opacity="0.96"/>
+    </linearGradient>
     <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
       <feOffset dy="12" result="o"/>
@@ -294,6 +312,17 @@ function photoBackground(productImage) {
   <image href="${productImage}" x="-160" y="-160" width="${W + 320}" height="${H + 320}" preserveAspectRatio="xMidYMid slice" filter="url(#bgBlur)"/>
   <rect width="${W}" height="${H}" fill="url(#coverShade)"/>
   <rect width="${W}" height="${H}" fill="url(#specks)" opacity="0.6"/>`;
+}
+
+const COVER_SHADE_TOP = 600;
+
+function coverPhotoBackground(productImage) {
+  if (!productImage) return sceneBackground();
+  return `<rect width="${W}" height="${H}" fill="#2A1712"/>
+  <image href="${productImage}" x="-160" y="-160" width="${W + 320}" height="${H + 320}" preserveAspectRatio="xMidYMid slice" filter="url(#bgBlur)"/>
+  <image href="${productImage}" x="0" y="0" width="${W}" height="${W}" preserveAspectRatio="xMidYMid meet" filter="url(#photoSoft)" mask="url(#photoMask)"/>
+  <rect width="${W}" height="240" fill="url(#coverTopShade)"/>
+  <rect y="${COVER_SHADE_TOP}" width="${W}" height="${H - COVER_SHADE_TOP}" fill="url(#coverTextShade)"/>`;
 }
 
 function sceneBackground() {
@@ -345,7 +374,7 @@ function footer(label, { dark = false, arrow = false } = {}) {
 function prLabel(dark) {
   const stroke = dark ? C.white : C.muted;
   const x = W - M;
-  return `<rect x="${x - 76}" y="84" width="76" height="44" rx="6" fill="none" stroke="${stroke}" stroke-opacity="0.75" stroke-width="2"/>
+  return `<rect x="${x - 76}" y="84" width="76" height="44" rx="6" fill="${dark ? "#140B07" : "none"}"${dark ? ' fill-opacity="0.45"' : ""} stroke="${stroke}" stroke-opacity="0.75" stroke-width="2"/>
   ${t({ x: x - 38, y: 116, size: 26, weight: 700, fill: stroke, anchor: "middle", opacity: 0.85, content: "PR" })}`;
 }
 
@@ -514,30 +543,38 @@ function priceWidth(prefix, amount, unit, size) {
 /* ---------- page builders ---------- */
 
 function buildAffiliateCover(s, ctx) {
-  const parts = [photoBackground(ctx.productImage), prLabel(true)];
-  if (s.kicker) parts.push(tag(s.kicker, M, 150).svg);
+  const photo = Boolean(ctx.productImage);
+  const L = photo
+    ? { kickerY: COVER_SHADE_TOP + 120, hookTop: COVER_SHADE_TOP + 200, hookMax: [96, 96, 72], burst: [W - 175, 640, 112], factsY: 1080, factsH: 150 }
+    : { kickerY: 150, hookTop: 330, hookMax: [132, 132, 132], burst: [W - 210, 790, 150], factsY: 1010, factsH: 190 };
+  const parts = [coverPhotoBackground(ctx.productImage), prLabel(true)];
+  if (s.kicker) parts.push(tag(s.kicker, M, L.kickerY).svg);
 
   const lines = clampLines(String(s.hook || "").split(/\n/).filter(Boolean), 3);
-  const size = fitSize(lines, 132, 80);
+  const size = fitSize(lines, L.hookMax[Math.max(lines.length, 1) - 1], photo ? 60 : 80);
   lines.forEach((line, i) => {
     parts.push(
-      t({ x: M, y: 330 + size + i * size * 1.22, size, weight: 900, fill: C.white, spacing: -0.02, content: colorRuns(line, { base: C.white, emph: C.yellow, marker: s.marker }) })
+      t({ x: M, y: L.hookTop + size + i * size * 1.22, size, weight: 900, fill: C.white, spacing: -0.02, content: colorRuns(line, { base: C.white, emph: C.yellow, marker: s.marker }) })
     );
   });
 
-  if (s.burst?.main) parts.push(starburst(W - 210, 790, { top: s.burst.top, main: s.burst.main }));
+  if (s.burst?.main) {
+    const [cx, cy, r] = L.burst;
+    parts.push(starburst(cx, cy, { top: s.burst.top, main: s.burst.main, r }));
+  }
 
   const facts = (s.facts || []).slice(0, 3);
   if (facts.length > 0) {
     const gap = 16;
     const bw = (CW - gap * (facts.length - 1)) / facts.length;
+    const top = L.factsY;
     facts.forEach((f, i) => {
       const x = M + i * (bw + gap);
       const valueSize = Math.min(48, Math.floor((bw - 40) / Math.max(estimateTextWidth(f.value, 1), 0.01)));
       parts.push(
-        `<rect x="${x.toFixed(0)}" y="1010" width="${bw.toFixed(0)}" height="190" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
-        t({ x: x + bw / 2, y: 1068, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(f.label) }),
-        t({ x: x + bw / 2, y: 1150, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(f.value) })
+        `<rect x="${x.toFixed(0)}" y="${top}" width="${bw.toFixed(0)}" height="${L.factsH}" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
+        t({ x: x + bw / 2, y: top + L.factsH * 0.34, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(f.label) }),
+        t({ x: x + bw / 2, y: top + L.factsH * 0.34 + 74, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(f.value) })
       );
     });
   }

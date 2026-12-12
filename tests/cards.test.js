@@ -76,6 +76,9 @@ describe("cards & resvg rendering", () => {
     assert.match(aff, /<tspan fill="#FFD60A">実質2,624円<\/tspan>/);
     assert.match(aff, />20倍</);
     assert.match(aff, /<image href="data:image\/png;base64,[^"]+"[^>]*filter="url\(#bgBlur\)"/);
+    assert.match(aff, /<image href="data:image\/png;base64,[^"]+" x="0" y="0" width="1080" height="1080"[^>]*filter="url\(#photoSoft\)" mask="url\(#photoMask\)"/);
+    assert.match(aff, /fill="url\(#coverTextShade\)"/);
+    assert.doesNotMatch(aff, /fill="url\(#coverShade\)"/);
 
     const noImage = buildCardSvg({ slide: affSlides[0], index: 0, slot: "affiliate" });
     assert.doesNotMatch(noImage, /<image/);
