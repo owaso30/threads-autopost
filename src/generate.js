@@ -113,7 +113,9 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
         `商品名: ${item.itemName}`,
         `ショップ: ${item.shopName || "楽天市場"}`,
         `表示価格: ${item.itemPrice}円`,
-        `実質価格目安: ${item.effectivePrice ?? item.itemPrice}円`,
+        Number(item.pointRate ?? 1) >= 2
+          ? `実質価格目安: ${item.effectivePrice ?? item.itemPrice}円`
+          : "実質価格: 通常ポイントのみなので実質価格は書かず表示価格で伝える",
         `ポイント倍率: ${item.pointRate ?? 1}倍`,
         `レビュー評価: ${item.reviewAverage ?? "-"} (${item.reviewCount ?? 0}件)`,
         `送料: ${isFreeShipping(item) ? "送料無料" : "送料別/条件付き"}`,
@@ -127,7 +129,7 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
     "要件（Threadsで伸びている商品紹介の型に合わせる。本文は短く止め、詳細とリンクは返信に置く）:",
     "- parentText: 100〜220文字。1行目は読者の場面や損得を突く20字以内のフック（【PR】やPRで始めない）。続けて表示価格・実質価格・ポイント倍率・レビュー件数のうち要点の数字を1行ずつ短く2〜3行。最後の行は商品ページを返信に載せている旨の案内。URL・ハッシュタグ・PR表記はコード側で付けるので書かない。",
     "- replyPitch: 60〜160文字。どんな人・場面に向くか、購入前に確認したい点（容量・サイズ・送料条件など）を客観的に。URLや注意書きは書かない。",
-    "- cover: { kicker: 誰向け・どの場面か（12字以内）, lead: 表紙1行目。商品ジャンルを短く言い、2行目の「実質◯円」につながる形（10字以内・末尾は「が」「で」など。例: 大容量の洗剤が） }。2行目の価格はコード側で入れるので書かない。",
+    "- cover: { kicker: 誰向け・どの場面か（12字以内）, lead: 表紙1行目。商品ジャンルを短く言い、2行目の価格（「実質◯円」または「◯円」）につながる形（10字以内・末尾は「が」「で」など。例: 大容量の洗剤が） }。2行目の価格はコード側で入れるので書かない。",
     "- fit_checks: こんな人に向いているかのチェック項目を3つ（各20字以内・数字を使わない・客観的な用途や場面で書く）。",
     "- 数字は上の商品データにあるものだけを使う（価格・倍率・件数・評価・商品名に含まれる数量）。",
     "- 未所持品のため「使ってみた」「届いた」等の虚偽体験表現は厳禁。",
@@ -221,7 +223,7 @@ export function buildItemFacts(item = {}) {
     reviewCount,
     rating: formatRating(item.reviewAverage),
     freeShipping: isFreeShipping(item),
-    hasDiscount: points > 0,
+    hasDiscount: points > 0 && rate >= 2,
   };
 }
 
@@ -302,10 +304,13 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
     .filter((c) => c && !/[0-9０-９]/.test(c))
     .slice(0, 3);
 
-  const rows = [{ label: "表示価格", value: yen(f.price) }];
+  const rows = [{ label: "表示価格", value: yen(f.price), highlight: !f.hasDiscount }];
   if (f.hasDiscount) {
     rows.push({ label: `ポイント還元（${f.rate}倍）`, value: `−${yen(f.points)}相当` });
     rows.push({ label: "実質価格", value: yen(f.effective), highlight: true });
+  } else {
+    rows.push({ label: "ポイント", value: `${f.rate}倍` });
+    if (f.rating && countText) rows.push({ label: "レビュー", value: `★${f.rating}（${countText}）` });
   }
   if (f.unitPrice) rows.push({ label: `1${f.pack.unit === "セット" ? "セット" : f.pack.unit}あたり（${f.pack.count}${f.pack.unit}）`, value: `約${yen(f.unitPrice)}` });
   rows.push({ label: "送料", value: f.freeShipping ? "無料" : "別途確認" });
@@ -320,7 +325,9 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
       facts: [
         { label: "表示価格", value: yen(f.price) },
         countText ? { label: "レビュー", value: countText } : { label: "ポイント", value: `${f.rate}倍` },
-        { label: "送料", value: f.freeShipping ? "無料" : "別途" },
+        burst?.main === "送料無料" && f.rating
+          ? { label: "評価", value: `★${f.rating}` }
+          : { label: "送料", value: f.freeShipping ? "無料" : "別途" },
       ],
     },
     {
@@ -359,7 +366,7 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
       prefix,
       effective: { amount },
       lines: [
-        f.hasDiscount ? `表示${yen(f.price)}・ポイント${f.rate}倍` : `ポイント${f.rate}倍`,
+        f.hasDiscount ? `表示${yen(f.price)}・ポイント${f.rate}倍` : "",
         [f.rating ? `★${f.rating}` : "", countText ? `（${countText}）` : "", f.freeShipping ? "・送料無料" : ""].join(""),
       ].filter(Boolean),
       bubble: "保存して比較にも使えます",

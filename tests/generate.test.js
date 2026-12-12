@@ -210,7 +210,14 @@ describe("generatePostDraft", async () => {
     assert.equal(plain.length, 5);
     assert.equal(plain[0].hook, "今回の注目品が\n1,000円");
     assert.equal(plain[0].burst, null);
-    assert.deepEqual(plain[2].rows.map((r) => r.value), ["1,000円", "別途確認"]);
+    assert.deepEqual(plain[2].rows.map((r) => r.value), ["1,000円", "1倍", "別途確認"]);
+    assert.equal(plain[2].prefix, "");
+
+    const onePercent = buildAffiliateSlides({ item: { itemName: "帽子", itemPrice: 1887, effectivePrice: 1868, pointRate: 1, postageFlag: 0, reviewAverage: 4.48, reviewCount: 3465 } });
+    assert.equal(onePercent[0].hook, "今回の注目品が\n1,887円");
+    assert.deepEqual(onePercent[0].burst, { top: "", main: "送料無料" });
+    assert.deepEqual(onePercent[0].facts.at(-1), { label: "評価", value: "★4.48" });
+    assert.deepEqual(onePercent[2].rows.map((r) => r.value), ["1,887円", "1倍", "★4.48（3,465件）", "無料"]);
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
     assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
   });

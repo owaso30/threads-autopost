@@ -551,7 +551,7 @@ function buildProductPage(s, ctx) {
   const band = headerBand({ eyebrow: "ITEM", title: "今回紹介する商品" });
   parts.push(band.svg);
 
-  const size = 700;
+  const size = 660;
   const cardX = (W - size - 60) / 2;
   const cardY = band.bottom + 44;
   parts.push(card(cardX, cardY, size + 60, size + 60, { rx: 28 }));
@@ -562,7 +562,7 @@ function buildProductPage(s, ctx) {
   }
   if (s.ribbon) parts.push(cornerRibbon(cardX, cardY, s.ribbon));
 
-  let y = cardY + size + 60 + 70;
+  let y = cardY + size + 60 + 64;
   const nameLines = clampLines(wrapJapaneseText(s.name || "", 22), 2);
   nameLines.forEach((line, i) => {
     parts.push(t({ x: M, y: y + i * 54, size: 40, weight: 900, content: escapeXml(line) }));
@@ -597,7 +597,7 @@ function buildPricePage(s, ctx) {
   }
 
   const rows = (s.rows || []).slice(0, 5);
-  const rowH = 96;
+  const rowH = rows.length <= 4 ? 108 : 96;
   const tableY = y + 30;
   parts.push(card(M, tableY, CW, rows.length * rowH, { rx: 22 }));
   parts.push(tableRows(M, tableY, CW, rows, { rowH }));
