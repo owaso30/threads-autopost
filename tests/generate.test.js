@@ -150,7 +150,14 @@ describe("generatePostDraft", async () => {
     assert.equal(cover.hook, "24本が\n実質2,709円");
     assert.equal(cover.marker, "実質2,709円");
     assert.deepEqual(cover.burst, { top: "ポイント", main: "10倍" });
-    assert.deepEqual(cover.facts.map((f) => f.value), ["2,980円", "850件", "無料"]);
+    assert.deepEqual(
+      cover.facts.map((f) => [f.label, f.value]),
+      [
+        ["表示価格", "2,980円"],
+        ["レビュー", "850件"],
+        ["評価", "★4.6"],
+      ]
+    );
     assert.equal(product.name, "ラベルレス炭酸水 24本");
     assert.equal(price.effective.amount, "2,709");
     assert.deepEqual(
@@ -220,8 +227,20 @@ describe("generatePostDraft", async () => {
 
     const onePercent = buildAffiliateSlides({ item: { itemName: "帽子", itemPrice: 1887, effectivePrice: 1868, pointRate: 1, postageFlag: 0, reviewAverage: 4.48, reviewCount: 3465 } });
     assert.equal(onePercent[0].hook, "今回の注目品が\n1,887円");
-    assert.deepEqual(onePercent[0].burst, { top: "", main: "送料無料" });
-    assert.deepEqual(onePercent[0].facts.at(-1), { label: "評価", value: "★4.48" });
+    assert.equal(onePercent[0].burst, null);
+    assert.deepEqual(
+      onePercent[0].facts.map((f) => [f.label, f.value]),
+      [
+        ["送料", "無料"],
+        ["レビュー", "3,465件"],
+        ["評価", "★4.48"],
+      ]
+    );
+    const packed = buildAffiliateSlides({ item: { itemName: "洗剤 4個セット", itemPrice: 2000, pointRate: 1, postageFlag: 0, reviewAverage: 4.5, reviewCount: 120 } });
+    assert.deepEqual(packed[0].facts[0], { label: "1個あたり", value: "約500円" });
+    assert.deepEqual(packed[0].burst, { top: "", main: "送料無料" });
+    assert.ok(!plain[0].facts.some((f) => f.label === "表示価格"));
+    assert.deepEqual(plain[0].facts.map((f) => f.label), ["送料", "ポイント"]);
     assert.deepEqual(onePercent[2].rows.map((r) => r.value), ["1,887円", "1倍", "★4.48（3,465件）", "無料"]);
     assert.equal(buildItemFacts({ itemName: "漬物 180g×2袋", itemPrice: 1080, effectivePrice: 1069, pointRate: 1 }).unitPrice, 540);
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);

@@ -274,6 +274,25 @@ function pickRibbon(item, facts) {
   return "";
 }
 
+/**
+ * Three cover boxes: display price, review count, rating. When the big cover price already
+ * equals the display price, that box shows another Rakuten-derived fact instead.
+ */
+export function buildCoverFacts(f, countText = "") {
+  const unitLabel = f.pack ? `1${f.pack.unit === "セット" ? "セット" : f.pack.unit}あたり` : "";
+  const extras = [
+    f.unitPrice ? { label: unitLabel, value: `約${yen(f.unitPrice)}` } : null,
+    { label: "送料", value: f.freeShipping ? "無料" : "別途" },
+    { label: "ポイント", value: `${f.rate}倍` },
+  ].filter(Boolean);
+  const facts = [
+    f.hasDiscount ? { label: "表示価格", value: yen(f.price) } : extras.shift(),
+    countText ? { label: "レビュー", value: countText } : extras.shift(),
+    f.rating ? { label: "評価", value: `★${f.rating}` } : extras.shift(),
+  ];
+  return facts.filter(Boolean);
+}
+
 const DEFAULT_FIT_CHECKS = [
   "重い・かさばる日用品を玄関で受け取りたい人",
   "店頭とネットを実質価格で比べて買いたい人",
@@ -295,8 +314,15 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   if (!lead || findUnsupportedNumbers(lead, ctx).length > 0) lead = "今回の注目品が";
   const kicker = cleanText(coverIn.kicker || "楽天でまとめ買いするなら", 14).replace(/\d+/g, "");
 
-  const burst = f.rate >= 2 ? { top: "ポイント", main: `${f.rate}倍` } : f.freeShipping ? { top: "", main: "送料無料" } : null;
   const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
+  const coverFacts = buildCoverFacts(f, countText);
+  const shippingInFacts = coverFacts.some((fact) => fact.label === "送料");
+  const burst =
+    f.rate >= 2
+      ? { top: "ポイント", main: `${f.rate}倍` }
+      : f.freeShipping && !shippingInFacts
+        ? { top: "", main: "送料無料" }
+        : null;
 
   const checks = (Array.isArray(parsed.fit_checks) ? parsed.fit_checks : [])
     .map((c) => cleanText(c, 24))
@@ -321,13 +347,7 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
       hook: `${lead}\n${prefix}${priceText}`,
       marker: `${prefix}${priceText}`,
       burst,
-      facts: [
-        { label: "表示価格", value: yen(f.price) },
-        countText ? { label: "レビュー", value: countText } : { label: "ポイント", value: `${f.rate}倍` },
-        burst?.main === "送料無料" && f.rating
-          ? { label: "評価", value: `★${f.rating}` }
-          : { label: "送料", value: f.freeShipping ? "無料" : "別途" },
-      ],
+      facts: coverFacts,
     },
     {
       type: "product",
