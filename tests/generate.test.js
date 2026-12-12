@@ -61,9 +61,13 @@ describe("generatePostDraft", async () => {
 
     const valClient = createMockOpenAI([
       {
-        parentText: "お買い物マラソンで損しないための買い回り目安を整理。1店舗あたり1,000円以上で倍率が上がり、上限7,000ポイントから逆算すると合計購入額の最適ラインが見えます。",
+        parentText: "お買い物マラソンで損しないための買い回り目安を整理。1店舗あたり1,000円以上で倍率が上がります。",
         topicTag: "お得情報",
-        slides: [{ title: "上限早見表", badge: "保存版", bullets: ["1,000円以上", "最大10倍"], highlight: "上限7,000pt" }],
+      },
+      {
+        parentText: "買い回り、何店舗で止めてる？\n\n1店舗1,000円以上で倍率が上がるので\n上限ポイントから逆算すると\n無駄買いを減らせます。\n\nみんなは5店舗派？10店舗派？",
+        topicTag: "お得情報",
+        slides: [{ title: "上限早見表", bullets: ["1,000円以上"] }],
       },
     ]);
     const val = await generatePostDraft({
@@ -74,8 +78,9 @@ describe("generatePostDraft", async () => {
       openaiClient: valClient,
     });
     assert.equal(val.slot, "value");
-    assert.deepEqual(val.slides.map((s) => s.type), ["cover", "point", "cta"]);
-    assert.equal(val.slides[0].hook, "上限早見表");
+    assert.equal(val.attempts, 2);
+    assert.match(val.parentText, /？$/);
+    assert.deepEqual(val.slides, []);
 
     const affClient = createMockOpenAI([
       {
@@ -235,18 +240,32 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(findUnsupportedNumbers("今だけ50%オフで1,640円 https://a.r10.to/9999", { item, now }), ["50", "1640"]);
   });
 
-  it("builds value carousel within 5 pages with summary", () => {
-    const slides = buildCarouselSlides({
-      slot: "value",
-      parsed: {
-        cover: { kicker: "買う前に", hook: "表示価格で\n比べると損する", marker: "表示価格", badge: "計算式つき" },
-        points: [1, 2, 3, 4].map((n) => ({ heading: `手順${n}`, figure: "実質価格", note: `説明${n}。補足。`, rows: [{ label: "a", value: "b" }], tip: "メモ" })),
+  it("keeps value and engagement posts text-only (no carousel slides)", () => {
+    const parsed = {
+      cover: { kicker: "買う前に", hook: "表示価格で\n比べると損する" },
+      points: [{ heading: "手順1", note: "説明1。" }],
+    };
+    assert.deepEqual(buildCarouselSlides({ slot: "value", parsed }), []);
+    assert.deepEqual(buildCarouselSlides({ slot: "engagement", parsed }), []);
+  });
+
+  it("asks value posts for a short text with hook line and closing question", async () => {
+    const prompts = [];
+    const client = {
+      chat: {
+        completions: {
+          create: async ({ messages }) => {
+            prompts.push(messages[1].content);
+            return { choices: [{ message: { content: JSON.stringify({ parentText: "送料込みで比べてる？\n\n例えば…\n\nみんなはどっち派？", topicTag: "お得情報" }) } }] };
+          },
+        },
       },
-    });
-    assert.deepEqual(slides.map((s) => s.type), ["cover", "point", "point", "point", "cta"]);
-    assert.equal(slides[0].marker, "表示価格");
-    assert.deepEqual(slides.slice(1, 4).map((s) => s.circle), [true, false, false]);
-    assert.deepEqual(slides[4].recap[0], { heading: "手順1", sub: "説明1" });
+    };
+    await generatePostDraft({ slot: "value", nicheConfig, eventInfo, now, openaiClient: client });
+    assert.match(prompts[0], /90〜170文字/);
+    assert.match(prompts[0], /1行目は.*20字以内のフック/);
+    assert.match(prompts[0], /「？」で終える/);
+    assert.doesNotMatch(prompts[0], /points|cover/);
   });
 
   it("retries automatically with guardrail feedback when validation fails", async () => {

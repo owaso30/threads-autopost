@@ -170,6 +170,9 @@ export function validatePostDraft({
     if (slot === "engagement" && !/[？?]/.test(parent)) {
       errors.push("engagement スロットには読者への問いかけ（？または?）が必要です");
     }
+    if (slot === "value" && !/[？?]\s*$/.test(parent)) {
+      errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
+    }
   }
 
   return { ok: errors.length === 0, errors };

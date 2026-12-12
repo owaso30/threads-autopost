@@ -84,47 +84,8 @@ function createMockOpenAIClient() {
                   message: {
                     content: JSON.stringify({
                       parentText:
-                        "スーパーDEALは「表示価格」で比べると損します。\n3,280円・20%還元なら656ポイント戻って実質2,624円。\nドラッグストアの特売と比べるときは、実質価格を容量で割った1回あたりの単価で見るのが確実です。\n送料無料ラインとポイント上限も一緒に確認を。\n買い物前に見返せるようまとめました。",
+                        "スーパーDEAL、表示価格で比べてない？\n\n例えば3,280円で20%還元なら\n656ポイント戻って実質2,624円。\n\n店頭の特売と比べるときは\n実質価格を容量で割って\n1回あたりで見ると差が分かります。\n\nみんなは表示価格派？実質価格派？",
                       topicTag: "お得情報",
-                      cover: {
-                        kicker: "スーパーDEALで買う人へ",
-                        hook: "表示価格で\n比べると損する",
-                        marker: "表示価格",
-                        badge: "計算式つき",
-                      },
-                      points: [
-                        {
-                          heading: "まず実質価格を出す",
-                          figure: "3,280円−656pt",
-                          note: "20%還元なら656ポイント。実質2,624円として比べます。",
-                          rows: [
-                            { label: "表示価格", value: "3,280円" },
-                            { label: "還元ポイント", value: "656pt（20%）" },
-                            { label: "実質価格", value: "2,624円" },
-                          ],
-                          tip: "還元はポイントなので、使い道まで決めておくと確実です。",
-                        },
-                        {
-                          heading: "容量で割って比べる",
-                          figure: "実質価格÷容量",
-                          note: "店頭の特売も同じ1回あたりの単価にそろえると差がはっきりします。",
-                          rows: [
-                            { label: "楽天", value: "実質価格÷容量" },
-                            { label: "店頭特売", value: "売価÷容量" },
-                            { label: "そろえる単位", value: "1回・1mlあたり" },
-                          ],
-                          tip: "詰め替えと本体は容量が違うので別々に計算します。",
-                        },
-                        {
-                          heading: "ポイント上限を確認",
-                          note: "還元には上限がある商品も。まとめ買いで上限を超えないか先に見ておきます。",
-                          rows: [
-                            { label: "見る場所", value: "商品ページの注意書き" },
-                            { label: "上限を超えたら", value: "注文を分ける" },
-                          ],
-                          tip: "エントリーが必要なキャンペーンは購入前に済ませます。",
-                        },
-                      ],
                     }),
                   },
                 },
@@ -352,8 +313,7 @@ export async function runPostPipeline({
     productImage = selection?.item?.imageUrl ? await fetchImageDataUriFn(selection.item.imageUrl) : "";
     if (!productImage) slides = slides.filter((s) => s.type !== "product");
   }
-  const shouldRenderCards =
-    (targetSlot === "value" || targetSlot === "affiliate") && slides.length > 0;
+  const shouldRenderCards = targetSlot === "affiliate" && slides.length > 0;
 
   try {
     if (shouldRenderCards) {

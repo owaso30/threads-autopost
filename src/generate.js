@@ -22,9 +22,6 @@ export const PR_DISCLOSURE = "#PR";
 const LEADING_PR_REGEX = /^\s*(?:【\s*PR\s*】|\[\s*PR\s*\]|#PR\b|PR(?![A-Za-z])\s*[|｜:：]?)\s*/i;
 const BANNED_COVER_WORDS = /(保存版|必見|徹底解説)/g;
 
-const COVER_RULES =
-  "cover: 表紙1枚分。{ kicker: 誰向け・どの場面か（12字以内）, hook: 結論や得られる結果を言い切る見出し（全体8〜18字、\\nで2行まで、1行10字以内、具体的な数字を1つ入れる）, marker: hook の中で一番伝えたい語（hook の部分文字列・6字以内） }。表紙は1メッセージだけ。「保存版」「必見」「徹底解説」は使わない";
-
 /**
  * Rotate affiliate angle based on recent affiliate posts.
  */
@@ -97,13 +94,14 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
     const theme = pickTheme(nicheConfig?.valueThemes, recentPosts);
     return [
       `今日は ${dateLabel}（${eventLine} / 季節キーワード: ${seasonLine}）です。`,
-      `スロット: 昼の図解ノウハウ投稿（value）。テーマ: ${theme}`,
-      "要件（Threadsで伸びている図解カルーセルの型に合わせる）:",
-      "- parentText: 120〜260文字。1行目は表紙と同じ論点を言い切る20字以内のフック。2行目以降は1行20字前後で改行し、数字・手順・比較の要点を3〜4行。最後の1行で、買い物前などに見返す用途を一言添える。URLやPR表記は一切入れない。",
-      `- ${COVER_RULES}。badge: 表紙の吹き出しに入れる短い一言（8字以内・数字なし。例: 計算式つき）`,
-      "- points: 中身のページ3枚分。各 { heading: 1枚1メッセージの見出し（14字以内）, figure: そのページの主役になる数字や式（12字以内・不要なら空文字）, note: 補足1〜2文（45字以内）, rows: 比較表やチェック項目 2〜4行 [{ label: 項目（10字以内）, value: 内容（12字以内） }], tip: ワンポイント（30字以内・不要なら空文字） }。3枚とも同じ形にせず、手順・比較・注意点など役割を変える。",
+      `スロット: 昼のお得ノウハウ投稿（value）。テーマ: ${theme}`,
+      "要件（Threadsで伸びている楽天お得系アカウントの文章だけの投稿の型に合わせる。画像は付けない）:",
+      "- parentText: 90〜170文字。1行目は思い込みや損を突く20字以内のフック（例: 大容量＝お得、って思い込んでない？）。",
+      "- 2行目以降は1行15〜25字で改行し、段落の間は空行を1つ入れる。中身は具体例1つ（数字は「例えば」「計算例」と分かる書き方）と、今日からできる見方を1つだけ。箇条書きの記号は使わない。",
+      "- 最後の1行は読者が一言で返信できる2択の問いかけで終える（例: みんなは大容量派？小さい方派？）。必ず「？」で終える。",
+      "- 自分や家族が買った・使ったという体験談は書かない。URLやPR表記は一切入れない。",
       "- 数字は楽天の公式ルールとして広く知られたものか、計算例であることが分かる書き方だけにする。",
-      '- JSON出力形式: { "parentText": "...", "topicTag": "...", "cover": { "kicker": "...", "hook": "...", "marker": "...", "badge": "..." }, "points": [ { "heading": "...", "figure": "...", "note": "...", "rows": [ { "label": "...", "value": "..." } ], "tip": "..." } ] }',
+      '- JSON出力形式: { "parentText": "...", "topicTag": "..." }',
       feedbackBlock,
     ].join("\n");
   }
@@ -376,76 +374,11 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   ];
 }
 
-function legacySlideToPoint(slide = {}) {
-  const bullets = Array.isArray(slide.bullets) ? slide.bullets.filter(Boolean) : [];
-  return {
-    heading: slide.title || slide.heading || "",
-    figure: slide.figure || "",
-    note: slide.note || [...bullets, slide.highlight].filter(Boolean).join("。"),
-  };
-}
-
-function toValuePoints(points = []) {
-  let circled = false;
-  return points
-    .filter((p) => p && (p.heading || p.note))
-    .slice(0, 3)
-    .map((p, i) => {
-      const figure = cleanText(p.figure || "", 16);
-      const circle = Boolean(figure) && !circled;
-      if (circle) circled = true;
-      return {
-        type: "point",
-        number: i + 1,
-        heading: cleanText(p.heading, 20),
-        figure,
-        circle,
-        note: cleanText(p.note, 70),
-        rows: (Array.isArray(p.rows) ? p.rows : [])
-          .filter((r) => r && (r.label || r.value))
-          .slice(0, 4)
-          .map((r) => ({ label: cleanText(r.label, 12), value: cleanText(r.value, 16) })),
-        tip: cleanText(p.tip || "", 40),
-      };
-    });
-}
-
 /**
- * Assemble carousel slides (max 5 pages): affiliate LP pages or value cover/points/summary.
+ * Carousel slides are built only for affiliate posts; engagement and value posts are text-only.
  */
 export function buildCarouselSlides({ slot, parsed = {}, item = null, eventInfo = {}, now = new Date() } = {}) {
-  if (slot === "affiliate") {
-    return item ? buildAffiliateSlides({ parsed, item, eventInfo, now }) : [];
-  }
-
-  if (slot === "value") {
-    const rawPoints = Array.isArray(parsed.points)
-      ? parsed.points
-      : (Array.isArray(parsed.slides) ? parsed.slides : []).map(legacySlideToPoint);
-    const points = toValuePoints(rawPoints);
-    if (points.length === 0) return [];
-    const coverIn = parsed.cover || {};
-    const hook = cleanText(coverIn.hook || points[0].heading, 30);
-    const marker = cleanText(coverIn.marker || "", 10);
-    return [
-      {
-        type: "cover",
-        kicker: cleanText(coverIn.kicker || "買い物の前に", 14),
-        hook,
-        marker: marker && hook.replace(/\n/g, "").includes(marker) ? marker : "",
-        bubble: cleanText(coverIn.badge || "", 10),
-        toc: points.map((p) => p.heading),
-      },
-      ...points,
-      {
-        type: "cta",
-        recap: points.map((p) => ({ heading: p.heading, sub: p.note.split("。")[0] || "" })),
-        bubble: "あとで見返す用に",
-        band: "買い物の前に見返せるよう\n保存しておくと便利です",
-      },
-    ];
-  }
-
+  if (slot === "affiliate" && item) return buildAffiliateSlides({ parsed, item, eventInfo, now });
   return [];
 }
 

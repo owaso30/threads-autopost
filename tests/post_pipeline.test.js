@@ -46,7 +46,14 @@ describe("post pipeline & pending reply recovery", async () => {
 
   it("runs engagement, value, and affiliate slots with mock deps", async () => {
     for (const slot of ["engagement", "value", "affiliate"]) {
-      const { deps, savedPosts } = baseDeps();
+      let renderCalls = 0;
+      const base = baseDeps();
+      const { deps, savedPosts } = base;
+      const render = deps.renderCarouselCardsFn;
+      deps.renderCarouselCardsFn = async (args) => {
+        renderCalls += 1;
+        return render(args);
+      };
       const res = await runPostPipeline({
         requestedSlot: slot,
         force: true,
@@ -63,6 +70,10 @@ describe("post pipeline & pending reply recovery", async () => {
         assert.deepEqual(res.post.replyIds, ["pub-reply-1"]);
         assert.match(res.post.parentText, /#PR$/);
         assert.doesNotMatch(res.post.parentText, /^【PR】/);
+      } else {
+        assert.equal(renderCalls, 0);
+        assert.equal(res.post.publishedImageCount, 0);
+        assert.match(res.post.parentText, /[？?]$/);
       }
     }
   });
@@ -202,11 +213,11 @@ describe("post pipeline & pending reply recovery", async () => {
         },
       });
       await runPostPipeline({
-        requestedSlot: "value",
+        requestedSlot: "affiliate",
         force: true,
         dryRun: false,
         mock: true,
-        now: new Date("2026-12-12T12:00:00+09:00"),
+        now: new Date("2026-12-12T20:00:00+09:00"),
         deps,
       });
       assert.equal(gitCalled, true);
@@ -233,11 +244,11 @@ describe("post pipeline & pending reply recovery", async () => {
       },
     });
     await runPostPipeline({
-      requestedSlot: "value",
+      requestedSlot: "affiliate",
       force: true,
       dryRun: true,
       mock: true,
-      now: new Date("2026-12-12T12:00:00+09:00"),
+      now: new Date("2026-12-12T20:00:00+09:00"),
       deps,
     });
     assert.equal(capturedRenderArgs?.brandName, "くらしお得ラボ");
