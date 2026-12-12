@@ -179,11 +179,35 @@ export async function processPendingReplies({
 }
 
 /**
+ * Ensure git author identity exists so CI/local commits do not fail with
+ * "Author identity unknown" when user.name / user.email are unset.
+ */
+async function ensureGitIdentity(repoRoot) {
+  const defaults = {
+    name: "github-actions[bot]",
+    email: "41898282+github-actions[bot]@users.noreply.github.com",
+  };
+  for (const [key, value] of [
+    ["user.name", defaults.name],
+    ["user.email", defaults.email],
+  ]) {
+    try {
+      const { stdout } = await execFileAsync("git", ["config", "--get", key], { cwd: repoRoot });
+      if (stdout.trim()) continue;
+    } catch {
+      // unset or empty
+    }
+    await execFileAsync("git", ["config", key, value], { cwd: repoRoot });
+  }
+}
+
+/**
  * Commit and push generated carousel cards in docs/cards/ to GitHub so raw URLs resolve.
  */
 export async function publishCardsToGit({ files = [], repoRoot = ROOT_DIR } = {}) {
   if (!Array.isArray(files) || files.length === 0) return null;
 
+  await ensureGitIdentity(repoRoot);
   await execFileAsync("git", ["add", "docs/cards/"], { cwd: repoRoot });
   const diff = await execFileAsync("git", ["diff", "--cached", "--name-only"], { cwd: repoRoot });
   if (diff.stdout.trim()) {
