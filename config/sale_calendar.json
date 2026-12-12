@@ -1,0 +1,69 @@
+{
+  "fixedRules": [
+    {
+      "id": "wonderful-day",
+      "name": "ワンダフルデー",
+      "days": [1],
+      "boost": "全ショップポイント3倍・リピート購入ポイントアップ",
+      "recommendedAngles": ["deal_math", "qol_upgrade"]
+    },
+    {
+      "id": "five-zero-day",
+      "name": "5と0のつく日",
+      "days": [5, 10, 15, 20, 25, 30],
+      "boost": "楽天カード利用でポイント4倍（要エントリー）",
+      "recommendedAngles": ["deal_math", "event_rush"]
+    },
+    {
+      "id": "ichiba-day",
+      "name": "ご愛顧感謝デー",
+      "days": [18],
+      "boost": "会員ランク別ポイント最大4倍（ポイント払いも対象）",
+      "recommendedAngles": ["deal_math", "failure_avoid"]
+    }
+  ],
+  "majorSales": [
+    {
+      "name": "楽天スーパーSALE",
+      "startDate": "2026-12-04",
+      "endDate": "2026-12-11",
+      "boost": "ショップ買い回り最大10倍＋半額・割引アイテム多数"
+    },
+    {
+      "name": "楽天大感謝祭",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-26",
+      "boost": "年末のショップ買い回り最大10倍"
+    },
+    {
+      "name": "新春お買い物マラソン",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-16",
+      "boost": "ショップ買い回り最大10倍・1,000円ポッキリ調整好機"
+    },
+    {
+      "name": "お買い物マラソン（1月後半）",
+      "startDate": "2027-01-24",
+      "endDate": "2027-01-29",
+      "boost": "ショップ買い回り最大10倍"
+    },
+    {
+      "name": "お買い物マラソン（2月前半）",
+      "startDate": "2027-02-04",
+      "endDate": "2027-02-10",
+      "boost": "ショップ買い回り最大10倍"
+    },
+    {
+      "name": "お買い物マラソン（2月後半）",
+      "startDate": "2027-02-19",
+      "endDate": "2027-02-23",
+      "boost": "ショップ買い回り最大10倍"
+    },
+    {
+      "name": "楽天スーパーSALE（3月）",
+      "startDate": "2027-03-04",
+      "endDate": "2027-03-11",
+      "boost": "年4回の大型セール・買い回り最大10倍＋半額企画"
+    }
+  ]
+}

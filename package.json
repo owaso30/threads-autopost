@@ -1,19 +1,22 @@
 {
   "name": "threads-autopost",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Threads auto post bot for Rakuten ROOM",
-  "main": "index.js",
+  "description": "Niche-driven Threads auto post bot for Rakuten affiliate & daily value posts",
+  "main": "src/cli.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
-    "start": "node index.js",
-    "bousai": "node bousai/pdca.js",
-    "bousai:collect": "node bousai/pdca.js collect",
-    "bousai:analyze": "node bousai/pdca.js analyze",
-    "bousai:learn": "node bousai/pdca.js learn",
-    "bousai:post": "node bousai/pdca.js post",
-    "bousai:insights": "node bousai/pdca.js insights"
+    "test": "node --test tests/*.test.js",
+    "bot:post": "node src/cli.js post",
+    "bot:learn": "node src/cli.js learn",
+    "bot:insights": "node src/cli.js insights",
+    "bot:analyze": "node src/cli.js analyze",
+    "bot:dry-run": "node src/cli.js dry-run"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "openai": "^4.52.0"
   }
 }

@@ -1,0 +1,129 @@
+name: Threads Auto Post Bot v2
+
+on:
+  schedule:
+    # 07:00 JST (22:00 UTC): PDCA learn
+    - cron: "0 22 * * *"
+    # 07:30 JST (22:30 UTC): engagement slot
+    - cron: "30 22 * * *"
+    # 12:15 JST (03:15 UTC): value slot
+    - cron: "15 3 * * *"
+    # 20:15 JST (11:15 UTC): affiliate slot
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Bot command
+        type: choice
+        options: [post, learn, insights, analyze, dry-run]
+        default: post
+      slot:
+        description: Target slot
+        type: choice
+        options: [auto, engagement, value, affiliate, all]
+        default: auto
+      force:
+        description: Ignore daily frequency / interval / 7:3 ratio gate
+        type: boolean
+        default: false
+      dry_run:
+        description: Dry-run without publishing to Threads or pushing cards
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: threads-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Japanese font for @resvg/resvg-js
+        run: |
+          if ! fc-list :lang=ja | grep -qi "Noto"; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fonts-noto-cjk
+          fi
+
+      - name: Resolve command and flags
+        id: cmd
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "command=${{ inputs.command }}" >> "$GITHUB_OUTPUT"
+            echo "slot=${{ inputs.slot }}" >> "$GITHUB_OUTPUT"
+            echo "force=${{ inputs.force }}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 22 * * *" ]; then
+            echo "command=learn" >> "$GITHUB_OUTPUT"
+            echo "slot=auto" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 22 * * *" ]; then
+            echo "command=post" >> "$GITHUB_OUTPUT"
+            echo "slot=engagement" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "15 3 * * *" ]; then
+            echo "command=post" >> "$GITHUB_OUTPUT"
+            echo "slot=value" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "command=post" >> "$GITHUB_OUTPUT"
+            echo "slot=affiliate" >> "$GITHUB_OUTPUT"
+            echo "force=false" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Execute bot
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_REFERER: ${{ vars.RAKUTEN_REFERER }}
+          CAROUSEL_IMAGE_BASE_URL: ${{ vars.CAROUSEL_IMAGE_BASE_URL }}
+          PUBLISH_CARDS_TO_GIT: ${{ steps.cmd.outputs.dry_run == 'true' && 'false' || 'true' }}
+          DRY_RUN: ${{ steps.cmd.outputs.dry_run }}
+        run: |
+          ARGS=("${{ steps.cmd.outputs.command }}")
+          if [ "${{ steps.cmd.outputs.slot }}" != "auto" ]; then
+            ARGS+=("--slot" "${{ steps.cmd.outputs.slot }}")
+          fi
+          if [ "${{ steps.cmd.outputs.force }}" = "true" ]; then
+            ARGS+=("--force")
+          fi
+          if [ "${{ steps.cmd.outputs.dry_run }}" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          node src/cli.js "${ARGS[@]}"
+
+      - name: Commit data and generated cards
+        if: steps.cmd.outputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/cards/
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: update threads-bot data and cards"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push
