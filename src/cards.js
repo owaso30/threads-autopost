@@ -482,40 +482,66 @@ function priceWidth(prefix, amount, unit, size) {
 /* ---------- page builders ---------- */
 
 function buildAffiliateCover(s, ctx) {
-  const L = { kickerY: 150, hookTop: 330, hookMax: 132, burst: [W - 210, 790, 150], factsY: 1010, factsH: 190 };
   const parts = [coverBackground(), prLabel(true)];
-  if (s.kicker) parts.push(tag(s.kicker, M, L.kickerY).svg);
-
-  const lines = clampLines(String(s.hook || "").split(/\n/).filter(Boolean), 3);
-  const size = fitSize(lines, L.hookMax, 80);
-  lines.forEach((line, i) => {
-    parts.push(
-      t({ x: M, y: L.hookTop + size + i * size * 1.22, size, weight: 900, fill: C.white, spacing: -0.02, content: colorRuns(line, { base: C.white, emph: C.yellow, marker: s.marker }) })
-    );
-  });
-
-  if (s.burst?.main) {
-    const [cx, cy, r] = L.burst;
-    parts.push(starburst(cx, cy, { top: s.burst.top, main: s.burst.main, r }));
+  let y = 140;
+  if (s.kicker) {
+    parts.push(tag(s.kicker, M, y).svg);
+    y += 108;
   }
 
-  const facts = (s.facts || []).slice(0, 3);
+  if (s.name) {
+    const nameSize = Math.max(40, Math.min(56, Math.floor(CW / Math.max(estimateTextWidth(s.name, 1, -0.02), 0.01))));
+    parts.push(
+      t({ x: M, y: y + nameSize, size: nameSize, weight: 900, fill: C.white, spacing: -0.02, content: escapeXml(s.name) })
+    );
+    y += nameSize + 28;
+  }
+
+  const lines = clampLines(String(s.hook || "").split(/\n/).filter(Boolean), 2);
+  const priceWidthLimit = s.burst?.main ? CW - 280 : CW;
+  const size = lines.length > 0 ? fitSize(lines, s.burst?.main ? 108 : 128, 64, priceWidthLimit) : 64;
+  lines.forEach((line, i) => {
+    parts.push(
+      t({
+        x: M,
+        y: y + size + i * size * 1.12,
+        size,
+        weight: 900,
+        fill: C.white,
+        spacing: -0.02,
+        content: colorRuns(line, { base: C.white, emph: C.yellow, marker: s.marker }),
+      })
+    );
+  });
+  const priceBottom = y + (lines.length > 0 ? size + Math.max(0, lines.length - 1) * size * 1.12 : 0);
+
+  if (s.burst?.main) {
+    const r = 112;
+    parts.push(starburst(W - 160, Math.min(priceBottom - size * 0.2, 560), { top: s.burst.top, main: s.burst.main, r }));
+  }
+
+  const facts = (s.facts || []).slice(0, 6);
   if (facts.length > 0) {
+    const cols = facts.length === 4 ? 2 : Math.min(3, facts.length);
     const gap = 16;
-    const bw = (CW - gap * (facts.length - 1)) / facts.length;
-    const top = L.factsY;
-    facts.forEach((f, i) => {
-      const x = M + i * (bw + gap);
-      const valueSize = Math.min(48, Math.floor((bw - 40) / Math.max(estimateTextWidth(f.value, 1), 0.01)));
+    const bw = (CW - gap * (cols - 1)) / cols;
+    const bh = facts.length > 3 ? 168 : 190;
+    const top = Math.max(priceBottom + 56, 620);
+    facts.forEach((fact, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = M + col * (bw + gap);
+      const fy = top + row * (bh + gap);
+      const valueSize = Math.min(facts.length > 3 ? 40 : 48, Math.floor((bw - 36) / Math.max(estimateTextWidth(fact.value, 1), 0.01)));
       parts.push(
-        `<rect x="${x.toFixed(0)}" y="${top}" width="${bw.toFixed(0)}" height="${L.factsH}" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
-        t({ x: x + bw / 2, y: top + L.factsH * 0.34, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(f.label) }),
-        t({ x: x + bw / 2, y: top + L.factsH * 0.34 + 74, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(f.value) })
+        `<rect x="${x.toFixed(0)}" y="${fy}" width="${bw.toFixed(0)}" height="${bh}" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
+        t({ x: x + bw / 2, y: fy + bh * 0.34, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(fact.label) }),
+        t({ x: x + bw / 2, y: fy + bh * 0.34 + 64, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(fact.value) })
       );
     });
   }
 
-  parts.push(footer(ctx.footerLabel, { dark: true, arrow: true }));
+  parts.push(footer(ctx.footerLabel, { dark: true }));
   return parts;
 }
 
