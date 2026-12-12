@@ -289,149 +289,79 @@ export function cleanProductName(itemName = "") {
 }
 
 /**
- * Three cover boxes: display price, review count, rating. When the big cover price already
- * equals the display price, that box shows another Rakuten-derived fact instead.
+ * A short product label made of whole tokens from the item name.
+ * Stops before a token would be cut mid-word, and skips promo phrases.
+ */
+export function shortProductLabel(itemName = "", maxChars = 14) {
+  const cleaned = String(itemName)
+    .replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|＼[^／]*／|＜[^＞]*＞|<[^>]*>/g, " ")
+    .replace(/[★☆◆◇■□●○※!！]+/g, " ")
+    .replace(/送料無料|ポイント\s*\d+\s*倍|\d[\d,]*\s*円\s*ポッキリ/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const tokens = cleaned.split(" ").filter(Boolean);
+  const kept = [];
+  let len = 0;
+  for (const tok of tokens) {
+    const tokLen = [...tok].length;
+    const add = (kept.length > 0 ? 1 : 0) + tokLen;
+    if (kept.length > 0 && len + add > maxChars) break;
+    if (kept.length === 0 && tokLen > maxChars) {
+      kept.push([...tok].slice(0, maxChars).join(""));
+      break;
+    }
+    kept.push(tok);
+    len += add;
+  }
+  return kept.join(" ");
+}
+
+/**
+ * Facts for the single affiliate card. The hero price and the point burst are separate,
+ * so this list does not repeat them. Unit price appears only when a pack count is parsed.
  */
 export function buildCoverFacts(f, countText = "") {
-  const unitLabel = f.pack ? `1${f.pack.unit === "セット" ? "セット" : f.pack.unit}あたり` : "";
-  const extras = [
-    f.unitPrice ? { label: unitLabel, value: `約${yen(f.unitPrice)}` } : null,
-    { label: "送料", value: f.freeShipping ? "無料" : "別途" },
-    { label: "ポイント", value: `${f.rate}倍` },
-  ].filter(Boolean);
-  const facts = [
-    f.hasDiscount ? { label: "表示価格", value: yen(f.price) } : extras.shift(),
-    countText ? { label: "レビュー", value: countText } : extras.shift(),
-    f.rating ? { label: "評価", value: `★${f.rating}` } : extras.shift(),
-  ];
-  return facts.filter(Boolean);
-}
-
-const DEFAULT_FIT_CHECKS = [
-  "重い・かさばる日用品を玄関で受け取りたい人",
-  "店頭とネットを実質価格で比べて買いたい人",
-  "レビューの多い定番から選びたい人",
-];
-
-/**
- * Page 2 specs from Rakuten fields only: name, pack count, capacity, shipping, reviews.
- * Prices and the cover headline stay on the other pages.
- */
-function buildProductSlide(item, f) {
-  const capacity = parseCapacity(item.itemName, item.itemCaption);
-  const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
-  const rows = [];
-  if (f.pack) rows.push({ key: "pack", label: "入り数", value: `${f.pack.count}${f.pack.unit}` });
-  if (capacity) rows.push({ key: "capacity", label: "容量", value: capacity.label });
-  rows.push({ key: "shipping", label: "送料", value: f.freeShipping ? "無料" : "別途" });
-  if (countText) rows.push({ key: "reviews", label: "レビュー", value: countText });
-  if (f.rating) rows.push({ key: "rating", label: "評価", value: `★${f.rating}` });
-
-  let burstKey = "";
-  let burst = null;
-  for (const key of ["pack", "capacity", "reviews", "rating", "shipping"]) {
-    const row = rows.find((r) => r.key === key);
-    if (!row) continue;
-    if (key === "shipping" && row.value !== "無料") continue;
-    burstKey = key;
-    burst = key === "shipping" ? { top: "", main: "送料無料" } : { top: row.label, main: row.value };
-    break;
+  const facts = [];
+  if (f.hasDiscount) facts.push({ label: "表示価格", value: yen(f.price) });
+  if (!(f.rate >= 2)) facts.push({ label: "ポイント", value: `${f.rate}倍` });
+  facts.push({ label: "送料", value: f.freeShipping ? "無料" : "別途" });
+  if (countText) facts.push({ label: "レビュー", value: countText });
+  if (f.rating) facts.push({ label: "評価", value: `★${f.rating}` });
+  if (f.pack && f.unitPrice) {
+    const unit = f.pack.unit === "セット" ? "セット" : f.pack.unit;
+    facts.push({ label: `1${unit}あたり`, value: `約${yen(f.unitPrice)}` });
   }
-
-  const shop = String(item.shopName || "").replace(/\s+/g, " ").trim();
-  return {
-    type: "product",
-    kicker: shop ? shop.slice(0, 14) : "商品の中身",
-    name: cleanProductName(item.itemName),
-    burst,
-    facts: rows
-      .filter((r) => r.key !== burstKey)
-      .slice(0, 3)
-      .map(({ label, value }) => ({ label, value })),
-  };
+  return facts;
 }
 
 /**
- * Build the five affiliate pages: cover, product specs, price, reviews & fit, CTA.
+ * One affiliate card: short name, price, point rate, shipping, and reviews from item data.
  */
 export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, now = new Date() } = {}) {
   const f = buildItemFacts(item);
   const priceText = yen(f.hasDiscount ? f.effective : f.price);
-  const amount = priceText.replace(/円$/, "");
   const prefix = f.hasDiscount ? "実質" : "";
   const ctx = { item, eventInfo, now };
 
   const coverIn = parsed.cover || {};
   let lead = cleanText(coverIn.lead || "", 12).replace(/\n/g, "");
-  if (!lead || findUnsupportedNumbers(lead, ctx).length > 0) lead = "今回の注目品が";
+  if (!lead || findUnsupportedNumbers(lead, ctx).length > 0) lead = "";
   const kicker = cleanText(coverIn.kicker || "楽天でまとめ買いするなら", 14).replace(/\d+/g, "");
+  const fromName = shortProductLabel(item.itemName);
+  const name = fromName || lead.replace(/[がでをに]$/u, "");
 
   const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
-  const coverFacts = buildCoverFacts(f, countText);
-  const shippingInFacts = coverFacts.some((fact) => fact.label === "送料");
-  const burst =
-    f.rate >= 2
-      ? { top: "ポイント", main: `${f.rate}倍` }
-      : f.freeShipping && !shippingInFacts
-        ? { top: "", main: "送料無料" }
-        : null;
-
-  const checks = (Array.isArray(parsed.fit_checks) ? parsed.fit_checks : [])
-    .map((c) => cleanText(c, 24))
-    .filter((c) => c && !/[0-9０-９]/.test(c))
-    .slice(0, 3);
-
-  const rows = [{ label: "表示価格", value: yen(f.price), highlight: !f.hasDiscount }];
-  if (f.hasDiscount) {
-    rows.push({ label: `ポイント還元（${f.rate}倍）`, value: `−${yen(f.points)}相当` });
-    rows.push({ label: "実質価格", value: yen(f.effective), highlight: true });
-  } else {
-    rows.push({ label: "ポイント", value: `${f.rate}倍` });
-    if (f.rating && countText) rows.push({ label: "レビュー", value: `★${f.rating}（${countText}）` });
-  }
-  if (f.unitPrice) rows.push({ label: `1${f.pack.unit === "セット" ? "セット" : f.pack.unit}あたり（${f.pack.count}${f.pack.unit}）`, value: `約${yen(f.unitPrice)}` });
-  rows.push({ label: "送料", value: f.freeShipping ? "無料" : "別途確認" });
+  const burst = f.rate >= 2 ? { top: "ポイント", main: `${f.rate}倍` } : null;
 
   return [
     {
       type: "cover",
       kicker,
-      hook: `${lead}\n${prefix}${priceText}`,
+      name,
+      hook: `${prefix}${priceText}`,
       marker: `${prefix}${priceText}`,
       burst,
-      facts: coverFacts,
-    },
-    buildProductSlide(item, f),
-    {
-      type: "price",
-      title: "価格とお得さ",
-      tagText: f.hasDiscount ? "ポイント込みの実質価格" : "表示価格",
-      prefix,
-      effective: { amount },
-      lead: f.hasDiscount ? `表示価格から${yen(f.points)}分がポイントで戻る計算` : "",
-      rows,
-      note: "ポイントは楽天の付与条件に沿って後日付与されます。倍率・上限・価格は投稿時点の情報です。",
-    },
-    {
-      type: "review",
-      rating: f.rating,
-      count: countText,
-      checks: checks.length > 0 ? checks : DEFAULT_FIT_CHECKS,
-      precheck: [f.pack ? "入数・容量" : "容量・サイズ", "送料条件", "ポイント上限"],
-    },
-    {
-      type: "cta",
-      kicker: "最後に",
-      headline: "商品ページは\n返信欄から見られます",
-      marker: "返信欄",
-      prefix,
-      effective: { amount },
-      lines: [
-        f.hasDiscount ? `表示${yen(f.price)}・ポイント${f.rate}倍` : "",
-        [f.rating ? `★${f.rating}` : "", countText ? `（${countText}）` : "", f.freeShipping ? "・送料無料" : ""].join(""),
-      ].filter(Boolean),
-      bubble: "保存して比較にも使えます",
-      note: "価格・ポイント倍率は投稿時点の情報です",
+      facts: buildCoverFacts(f, countText),
     },
   ];
 }

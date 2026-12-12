@@ -47,7 +47,8 @@ describe("cards & resvg rendering", () => {
     {
       type: "cover",
       kicker: "洗剤をまとめ買いするなら",
-      hook: "4個セットが\n実質2,624円",
+      name: "高濃度洗剤",
+      hook: "実質2,624円",
       marker: "実質2,624円",
       burst: { top: "ポイント", main: "20倍" },
       facts: [{ label: "表示価格", value: "3,280円" }, { label: "レビュー", value: "1,420件" }, { label: "送料", value: "無料" }],
@@ -81,8 +82,10 @@ describe("cards & resvg rendering", () => {
     assert.match(aff, />PR</);
     assert.match(aff, /くらしお得ラボ/);
     assert.doesNotMatch(aff, /楽天お得・高コスパ日用品速報/);
+    assert.match(aff, /高濃度洗剤/);
     assert.match(aff, /<tspan fill="#FFD60A">実質2,624円<\/tspan>/);
     assert.match(aff, />20倍</);
+    assert.equal((aff.match(/<polygon /g) || []).length, 1);
     assert.doesNotMatch(aff, /<image/);
     assert.match(aff, /url\(#warmScene\)/);
     assert.match(aff, /filter="url\(#fiber\)"/);

@@ -12,6 +12,7 @@ import {
   parseCapacity,
   parsePackQuantity,
   selectAffiliateAngle,
+  shortProductLabel,
 } from "../src/generate.js";
 
 function createMockOpenAI(responses) {
@@ -119,7 +120,7 @@ describe("generatePostDraft", async () => {
     assert.doesNotMatch(aff.replyText, /⤵️/);
   });
 
-  it("builds the 5-page affiliate LP: cover, product, price, review, CTA", async () => {
+  it("builds a single affiliate card with price, points, shipping, and reviews", async () => {
     const client = createMockOpenAI([
       {
         parentText: "炭酸水のケース買い、1本あたりで見てますか？\n24本で表示2,980円、実質2,709円。\n商品ページは返信に載せています。",
@@ -146,45 +147,25 @@ describe("generatePostDraft", async () => {
       now,
       openaiClient: client,
     });
-    assert.deepEqual(draft.slides.map((s) => s.type), ["cover", "product", "price", "review", "cta"]);
-    const [cover, product, price, review, cta] = draft.slides;
-    assert.equal(cover.hook, "24本が\n実質2,709円");
+    assert.deepEqual(draft.slides.map((s) => s.type), ["cover"]);
+    const [cover] = draft.slides;
+    assert.equal(cover.name, "ラベルレス炭酸水 24本");
+    assert.equal(cover.hook, "実質2,709円");
     assert.equal(cover.marker, "実質2,709円");
     assert.deepEqual(cover.burst, { top: "ポイント", main: "10倍" });
     assert.deepEqual(
       cover.facts.map((f) => [f.label, f.value]),
       [
         ["表示価格", "2,980円"],
+        ["送料", "無料"],
         ["レビュー", "850件"],
         ["評価", "★4.6"],
+        ["1本あたり", "約113円"],
       ]
     );
-    assert.equal(product.name, "ラベルレス炭酸水 24本");
-    assert.equal(product.kicker, "商品の中身");
-    assert.deepEqual(product.burst, { top: "入り数", main: "24本" });
-    assert.deepEqual(product.facts, [
-      { label: "送料", value: "無料" },
-      { label: "レビュー", value: "850件" },
-      { label: "評価", value: "★4.6" },
-    ]);
-    assert.equal(JSON.stringify(product).includes("円"), false);
-    assert.equal(JSON.stringify(product).includes("2,709"), false);
-    assert.equal(price.effective.amount, "2,709");
-    assert.deepEqual(
-      price.rows.map((r) => [r.label, r.value]),
-      [
-        ["表示価格", "2,980円"],
-        ["ポイント還元（10倍）", "−271円相当"],
-        ["実質価格", "2,709円"],
-        ["1本あたり（24本）", "約113円"],
-        ["送料", "無料"],
-      ]
-    );
-    assert.equal(review.rating, "4.6");
-    assert.equal(review.count, "850件");
-    assert.deepEqual(review.checks, ["重いケースを玄関で受け取りたい人", "ラベルをはがす手間を省きたい人"]);
-    assert.equal(cta.effective.amount, "2,709");
     assert.match(client.calls[0].messages[1].content, /送料: 送料無料/);
+    assert.match(draft.parentText, /\n\n#PR$/);
+    assert.match(draft.replyText, /PR｜楽天市場の商品ページ/);
   });
 
   it("rejects affiliate drafts that invent numbers not in the item data", async () => {
@@ -229,32 +210,32 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(facts.pack, { count: 4, unit: "個" });
 
     const plain = buildAffiliateSlides({ item: { itemName: "タオル", itemPrice: 1000, pointRate: 1, postageFlag: 1 } });
-    assert.equal(plain.length, 5);
-    assert.equal(plain[0].hook, "今回の注目品が\n1,000円");
+    assert.equal(plain.length, 1);
+    assert.equal(plain[0].name, "タオル");
+    assert.equal(plain[0].hook, "1,000円");
     assert.equal(plain[0].burst, null);
-    assert.equal(plain[1].name, "タオル");
-    assert.equal(plain[1].burst, null);
-    assert.deepEqual(plain[1].facts, [{ label: "送料", value: "別途" }]);
-    assert.equal(JSON.stringify(plain[1]).includes("円"), false);
-    assert.deepEqual(plain[2].rows.map((r) => r.value), ["1,000円", "1倍", "別途確認"]);
-    assert.equal(plain[2].prefix, "");
+    assert.deepEqual(plain[0].facts.map((f) => [f.label, f.value]), [
+      ["ポイント", "1倍"],
+      ["送料", "別途"],
+    ]);
+    assert.ok(!plain[0].facts.some((f) => f.label === "1個あたり" || f.label === "表示価格"));
 
     const onePercent = buildAffiliateSlides({ item: { itemName: "帽子", itemPrice: 1887, effectivePrice: 1868, pointRate: 1, postageFlag: 0, reviewAverage: 4.48, reviewCount: 3465 } });
-    assert.equal(onePercent[0].hook, "今回の注目品が\n1,887円");
+    assert.equal(onePercent[0].hook, "1,887円");
     assert.equal(onePercent[0].burst, null);
     assert.deepEqual(
       onePercent[0].facts.map((f) => [f.label, f.value]),
       [
+        ["ポイント", "1倍"],
         ["送料", "無料"],
         ["レビュー", "3,465件"],
         ["評価", "★4.48"],
       ]
     );
     const packed = buildAffiliateSlides({ item: { itemName: "洗剤 4個セット", itemPrice: 2000, pointRate: 1, postageFlag: 0, reviewAverage: 4.5, reviewCount: 120 } });
-    assert.deepEqual(packed[0].facts[0], { label: "1個あたり", value: "約500円" });
-    assert.deepEqual(packed[1].burst, { top: "入り数", main: "4個" });
-    assert.equal(JSON.stringify(packed[1]).includes("500"), false);
-    assert.equal(JSON.stringify(packed[1]).includes("円"), false);
+    assert.equal(packed[0].name, "洗剤 4個セット");
+    assert.deepEqual(packed[0].facts.find((f) => f.label === "1個あたり"), { label: "1個あたり", value: "約500円" });
+    assert.equal(packed[0].burst, null);
     const sized = buildAffiliateSlides({
       item: {
         itemName: "柔軟剤 1080ml×4個",
@@ -267,20 +248,14 @@ describe("generatePostDraft", async () => {
         shopName: "楽天24",
       },
     });
-    assert.equal(sized[1].kicker, "楽天24");
-    assert.equal(sized[1].name, "柔軟剤 1080ml×4個");
-    assert.deepEqual(sized[1].burst, { top: "入り数", main: "4個" });
-    assert.deepEqual(sized[1].facts, [
-      { label: "容量", value: "1080ml" },
-      { label: "送料", value: "別途" },
-      { label: "レビュー", value: "30件" },
-    ]);
-    assert.equal(JSON.stringify(sized[1]).includes("円"), false);
-    assert.deepEqual(packed[0].burst, { top: "", main: "送料無料" });
-    assert.ok(!plain[0].facts.some((f) => f.label === "表示価格"));
-    assert.deepEqual(plain[0].facts.map((f) => f.label), ["送料", "ポイント"]);
-    assert.deepEqual(onePercent[2].rows.map((r) => r.value), ["1,887円", "1倍", "★4.48（3,465件）", "無料"]);
+    assert.equal(sized.length, 1);
+    assert.equal(sized[0].name, "柔軟剤 1080ml×4個");
+    assert.deepEqual(sized[0].facts.find((f) => f.label === "1個あたり"), { label: "1個あたり", value: "約500円" });
     assert.equal(buildItemFacts({ itemName: "漬物 180g×2袋", itemPrice: 1080, effectivePrice: 1069, pointRate: 1 }).unitPrice, 540);
+    assert.equal(
+      shortProductLabel("＼ポイント5倍／ フレーバー ナッツ 詰め合わせ nuts link 送料無料 2026 おつまみ セット ギフト"),
+      "フレーバー ナッツ"
+    );
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
     assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
   });
