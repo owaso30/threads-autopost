@@ -315,6 +315,7 @@ export async function runPostPipeline({
       const rendered = await renderCarouselCardsFn({
         slides: draft.slides,
         slot: targetSlot,
+        brandName: nicheConfig.brandName || nicheConfig.themeName,
         themeName: nicheConfig.themeName,
         itemSummary: selection?.item?.itemName || "",
         outputDir,

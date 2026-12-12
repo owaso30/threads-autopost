@@ -31,10 +31,13 @@ describe("cards & resvg rendering", () => {
       index: 0,
       total: 2,
       slot: "affiliate",
+      brandName: "くらしお得ラボ",
       themeName: "楽天お得・高コスパ日用品速報",
     });
     assert.match(svg, /width="1080" height="1350"/);
     assert.match(svg, /PR \| 30%還元/);
+    assert.match(svg, /くらしお得ラボ/);
+    assert.doesNotMatch(svg, /楽天お得・高コスパ日用品速報/);
     assert.match(svg, /1 \/ 2/);
   });
 
