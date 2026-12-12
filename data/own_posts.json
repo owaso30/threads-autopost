@@ -1,4 +1,37 @@
 {
   "version": 2,
-  "posts": []
+  "posts": [
+    {
+      "id": "18027369779933245",
+      "replyIds": [
+        "18122757346788385"
+      ],
+      "slot": "affiliate",
+      "angle": "deal_math",
+      "categoryId": "seasonal-saving",
+      "topicTag": "お得情報",
+      "parentText": "【PR】全品P5倍の毛が付きにくい ふわとろあったか毛布。表示価格3,580円、実質価格目安3,544円、レビュー433件で評価4.73。送料別/条件付きでも、1枚3,500円台で2枚合わせ・140×200cm・洗えるのは冬の防寒ストックとして比較しやすいです。寒さ対策をコスパで選ぶなら、候補に入れやすい一枚。",
+      "replyText": "ポイントは「見た目の安さ」より実質価格。P5倍で3,580円→実質3,544円目安、レビュー433件・評価4.73は安心材料です。2枚合わせで冬用に使いやすく、年末の防寒買い足し候補として検討しやすいですよ。\n\n詳細はこちら⤵️\nhttps://hb.afl.rakuten.co.jp/hgc/g00u763o.4qw3j908.g00u763o.4qw3kf5e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fatelierofsleep%2F6032-3000%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fatelierofsleep%2Fi%2F10001311%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n※価格・ポイント倍率は投稿時点の情報です",
+      "mediaTypeUsed": "CAROUSEL",
+      "publishedImageCount": 3,
+      "itemCode": "atelierofsleep:10001311",
+      "itemName": "【全品P5倍】毛が付きにくい ふわとろあったか毛布 毛布 2枚合わせ 毛布 ヘムレス シンプル シングル セミダブル ダブル ブランケット 毛布 ふわとろ毛布 軽い 毛布 軽量 洗える ブランケット 暖かい おしゃれ 140×200cm 二枚合わせ 掛け毛布",
+      "shopName": "ロマンス小杉公式ねむりのアトリエ",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00u763o.4qw3j908.g00u763o.4qw3kf5e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fatelierofsleep%2F6032-3000%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fatelierofsleep%2Fi%2F10001311%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "score": 62.89,
+      "postedAt": "2026-12-12T14:20:34.141Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    }
+  ]
 }
