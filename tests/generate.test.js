@@ -218,6 +218,7 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(onePercent[0].burst, { top: "", main: "送料無料" });
     assert.deepEqual(onePercent[0].facts.at(-1), { label: "評価", value: "★4.48" });
     assert.deepEqual(onePercent[2].rows.map((r) => r.value), ["1,887円", "1倍", "★4.48（3,465件）", "無料"]);
+    assert.equal(buildItemFacts({ itemName: "漬物 180g×2袋", itemPrice: 1080, effectivePrice: 1069, pointRate: 1 }).unitPrice, 540);
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
     assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
   });

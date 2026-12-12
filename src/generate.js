@@ -210,8 +210,9 @@ export function buildItemFacts(item = {}) {
   const effective = effectiveRaw > 0 && effectiveRaw <= price ? effectiveRaw : price;
   const rate = Math.max(1, Number(item.pointRate ?? 1) || 1);
   const points = Math.max(0, price - effective);
+  const hasDiscount = points > 0 && rate >= 2;
   const pack = parsePackQuantity(item.itemName);
-  const unitPrice = pack ? Math.round(effective / pack.count) : null;
+  const unitPrice = pack ? Math.round((hasDiscount ? effective : price) / pack.count) : null;
   const reviewCount = Math.round(Number(item.reviewCount) || 0);
   return {
     price,
@@ -223,7 +224,7 @@ export function buildItemFacts(item = {}) {
     reviewCount,
     rating: formatRating(item.reviewAverage),
     freeShipping: isFreeShipping(item),
-    hasDiscount: points > 0 && rate >= 2,
+    hasDiscount,
   };
 }
 
