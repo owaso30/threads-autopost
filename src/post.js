@@ -57,7 +57,7 @@ function createMockOpenAIClient() {
       completions: {
         create: async ({ messages }) => {
           const userPrompt = messages?.[1]?.content || "";
-          if (userPrompt.includes("engagement")) {
+          if (userPrompt.includes("（engagement）")) {
             return {
               choices: [
                 {
@@ -72,27 +72,34 @@ function createMockOpenAIClient() {
               ],
             };
           }
-          if (userPrompt.includes("value")) {
+          if (userPrompt.includes("（value）")) {
             return {
               choices: [
                 {
                   message: {
                     content: JSON.stringify({
                       parentText:
-                        "スーパーDEALの実質価格を正しく計算するコツ。表示価格3,280円・20%還元なら656ポイント付与で実質2,624円相当になります。ドラッグストア特売と比べる時は「実質単価÷容量」で見るのが確実です。",
+                        "スーパーDEALは「表示価格」で比べると損します。\n3,280円・20%還元なら656ポイント戻って実質2,624円。\nドラッグストアの特売と比べるときは、実質価格を容量で割った1回あたりの単価で見るのが確実です。\n送料無料ラインとポイント上限も一緒に確認を。\n買い物前に見返せるようまとめました。",
                       topicTag: "お得情報",
-                      slides: [
+                      cover: {
+                        kicker: "スーパーDEALで買う人へ",
+                        hook: "表示価格で\n比べると損する",
+                        marker: "表示価格",
+                      },
+                      points: [
                         {
-                          title: "スーパーDEAL実質計算",
-                          badge: "保存版",
-                          bullets: ["表示価格3,280円から20%還元", "実質2,624円で1回単価を比較"],
-                          highlight: "ポイント上限と容量単価を必ず確認",
+                          heading: "まず実質価格を出す",
+                          figure: "3,280円−656pt",
+                          note: "20%還元なら656ポイント。実質2,624円として比べます。",
                         },
                         {
-                          title: "店頭特売との比較手順",
-                          badge: "失敗回避",
-                          bullets: ["1ml/1gあたり単価で比較", "送料無料ライン39ショップ確認"],
-                          highlight: "5と0のつく日併用でさらに還元上乗せ",
+                          heading: "容量で割って比べる",
+                          figure: "実質価格÷容量",
+                          note: "店頭の特売も同じ1回あたりの単価にそろえると差がはっきりします。",
+                        },
+                        {
+                          heading: "ポイント上限を確認",
+                          note: "還元には上限がある商品も。まとめ買いで上限を超えないか先に見ておきます。",
                         },
                       ],
                     }),
@@ -107,24 +114,19 @@ function createMockOpenAIClient() {
                 message: {
                   content: JSON.stringify({
                     parentText:
-                      "【PR】表示価格3,280円がポイント20倍で実質2,624円相当。レビュー1,420件・星4.65の大容量洗濯洗剤4個セットは送料無料でストック補充の単価を下げやすい定番です。",
+                      "洗剤のストック、1個あたりで計算してますか？\n大容量4個セットが表示3,280円、ポイント20倍で実質2,624円。\n1個あたり実質656円で、レビューは1,420件・★4.65。\n商品ページは返信に載せています。",
                     replyPitch:
-                      "スーパーDEAL対象かつ送料無料ラインをクリアしているため、買い回り店舗数を増やしたい日の調整にも向いています。",
+                      "重たい液体洗剤を玄関まで届けてほしい人、買い回りの店舗数を1つ増やしたい日に向いています。容量と置き場所は購入前に確認を。",
                     topicTag: "楽天購入品",
-                    slides: [
-                      {
-                        title: "大容量洗剤4個セット",
-                        badge: "20%還元",
-                        bullets: ["表示3,280円 → 実質2,624円", "レビュー1,420件・★4.65"],
-                        highlight: "送料無料で1個あたり実質656円",
-                      },
-                      {
-                        title: "まとめ買いチェック",
-                        badge: "お得比較",
-                        bullets: ["重たい液体洗剤を玄関受け取り", "買い回り1店舗カウント対象"],
-                        highlight: "イベント日のエントリー併用推奨",
-                      },
-                    ],
+                    cover: {
+                      kicker: "洗剤をまとめ買いするなら",
+                      hook: "4個セットで\n実質2,624円",
+                      marker: "実質2,624円",
+                    },
+                    angle_point: {
+                      heading: "こんな人に向いています",
+                      note: "重たい洗剤を玄関で受け取りたい人。送料無料で買い回りの1店舗にも数えられます。",
+                    },
                   }),
                 },
               },
@@ -341,7 +343,6 @@ export async function runPostPipeline({
         slot: targetSlot,
         brandName: nicheConfig.brandName || nicheConfig.themeName,
         themeName: nicheConfig.themeName,
-        itemSummary: selection?.item?.itemName || "",
         outputDir,
         now,
       });
@@ -358,6 +359,7 @@ export async function runPostPipeline({
         parentText: draft.parentText,
         replyText: draft.replyText,
         cardFiles: cardFiles.map((f) => ({
+          path: tempDir ? null : f.path,
           fileName: f.fileName,
           width: f.width,
           height: f.height,
@@ -391,7 +393,7 @@ export async function runPostPipeline({
     }
 
     if (targetSlot === "affiliate" && selection?.item?.imageUrl) {
-      imageUrls.push(selection.item.imageUrl);
+      imageUrls.splice(imageUrls.length > 0 ? 1 : 0, 0, selection.item.imageUrl);
     }
 
     const published =

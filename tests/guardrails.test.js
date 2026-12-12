@@ -75,20 +75,32 @@ describe("guardrails", async () => {
     });
     assert.equal(badAff.ok, false);
     assert.ok(badAff.errors.some((e) => e.includes("URLを直貼り")));
-    assert.ok(badAff.errors.some((e) => e.includes("【PR】または#PR")));
+    assert.ok(badAff.errors.some((e) => e.includes("広告表示（#PR）")));
+    assert.ok(badAff.errors.some((e) => e.includes("リプライに広告表示（PR）")));
     assert.ok(badAff.errors.some((e) => e.includes("具体的な数字")));
     assert.ok(badAff.errors.some((e) => e.includes("正規楽天アフィリエイトURL")));
     assert.ok(badAff.errors.some((e) => e.includes("topicTag")));
 
-    const goodAff = validatePostDraft({
+    const leadingPr = validatePostDraft({
       slot: "affiliate",
-      parentText: "【PR】表示価格3,980円がスーパーDEAL30%還元で実質2,786円相当。レビュー1,200件超の日用品セット。",
-      replyText: "まとめ買いの単価を下げたい方向け。\nhttps://hb.afl.rakuten.co.jp/hgc/test123/",
+      parentText: "【PR】表示価格3,980円がスーパーDEAL30%還元で実質2,786円相当。",
+      replyText: "PR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/test123/",
       topicTag: "お得情報",
       now: satNow,
       nicheConfig,
     });
-    assert.equal(goodAff.ok, true);
+    assert.equal(leadingPr.ok, false);
+    assert.ok(leadingPr.errors.some((e) => e.includes("冒頭に【PR】")));
+
+    const goodAff = validatePostDraft({
+      slot: "affiliate",
+      parentText: "表示価格3,980円がスーパーDEAL30%還元で実質2,786円相当。\nレビュー1,200件超の日用品セット。\n\n#PR",
+      replyText: "まとめ買いの単価を下げたい方向け。\n\nPR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/test123/",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(goodAff.ok, true, goodAff.errors.join(" / "));
   });
 
   it("requires question mark and forbids URL/PR in engagement slot", () => {

@@ -61,8 +61,55 @@ describe("post pipeline & pending reply recovery", async () => {
       if (slot === "affiliate") {
         assert.equal(res.post.publishedImageCount, 3);
         assert.deepEqual(res.post.replyIds, ["pub-reply-1"]);
+        assert.match(res.post.parentText, /#PR$/);
+        assert.doesNotMatch(res.post.parentText, /^【PR】/);
       }
     }
+  });
+
+  it("places the product photo right after the one-message cover card", async () => {
+    let capturedUrls = [];
+    let capturedSlides = [];
+    const prevBase = process.env.CAROUSEL_IMAGE_BASE_URL;
+    process.env.CAROUSEL_IMAGE_BASE_URL = "https://example.github.io/cards";
+    try {
+      const { deps } = baseDeps({
+        renderCarouselCardsFn: async ({ slides }) => {
+          capturedSlides = slides;
+          return {
+            files: slides.map((_, i) => ({
+              path: `/tmp/${i + 1}.png`,
+              relativePath: `docs/cards/${i + 1}.png`,
+              fileName: `${i + 1}.png`,
+              width: 1080,
+              height: 1350,
+              bytes: 20000,
+            })),
+            fontFiles: ["mock.ttf"],
+          };
+        },
+        publishCarouselPostFn: async ({ imageUrls }) => {
+          capturedUrls = imageUrls;
+          return { id: "pub-order-1", mediaTypeUsed: "CAROUSEL", publishedImageCount: imageUrls.length };
+        },
+      });
+      await runPostPipeline({
+        requestedSlot: "affiliate",
+        force: true,
+        dryRun: false,
+        mock: true,
+        now: new Date("2026-12-12T20:00:00+09:00"),
+        deps,
+      });
+    } finally {
+      if (prevBase === undefined) delete process.env.CAROUSEL_IMAGE_BASE_URL;
+      else process.env.CAROUSEL_IMAGE_BASE_URL = prevBase;
+    }
+    assert.equal(capturedSlides[0].type, "cover");
+    assert.equal(capturedSlides.at(-1).type, "cta");
+    assert.equal(capturedUrls[0], "https://example.github.io/cards/1.png");
+    assert.match(capturedUrls[1], /thumbnail\.image\.rakuten\.co\.jp/);
+    assert.equal(capturedUrls.length, capturedSlides.length + 1);
   });
 
   it("queues failed affiliate reply into pending_replies and recovers it later", async () => {

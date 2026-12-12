@@ -54,9 +54,9 @@ jobs:
 
       - name: Ensure Japanese font for @resvg/resvg-js
         run: |
-          if ! fc-list :lang=ja | grep -qi "Noto"; then
+          if [ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc ]; then
             sudo apt-get update -qq
-            sudo apt-get install -y -qq fonts-noto-cjk
+            sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra
           fi
 
       - name: Resolve command and flags

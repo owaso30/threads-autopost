@@ -1,7 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { loadNicheConfig } from "../src/config.js";
-import { generatePostDraft, selectAffiliateAngle } from "../src/generate.js";
+import {
+  buildAffiliateReply,
+  buildCarouselSlides,
+  buildItemFactPoints,
+  finalizeAffiliateParent,
+  generatePostDraft,
+  selectAffiliateAngle,
+} from "../src/generate.js";
 
 function createMockOpenAI(responses) {
   let index = 0;
@@ -64,7 +71,8 @@ describe("generatePostDraft", async () => {
       openaiClient: valClient,
     });
     assert.equal(val.slot, "value");
-    assert.equal(val.slides.length, 1);
+    assert.deepEqual(val.slides.map((s) => s.type), ["cover", "point", "cta"]);
+    assert.equal(val.slides[0].hook, "上限早見表");
 
     const affClient = createMockOpenAI([
       {
@@ -94,8 +102,67 @@ describe("generatePostDraft", async () => {
     });
     assert.equal(aff.slot, "affiliate");
     assert.equal(aff.angle, "deal_math");
-    assert.match(aff.replyText, /hb\.afl\.rakuten\.co\.jp/);
+    assert.doesNotMatch(aff.parentText, /^【PR】|^#PR|^PR/);
+    assert.match(aff.parentText, /\n\n#PR$/);
+    assert.equal(aff.parentText.match(/PR/g).length, 1);
+    assert.match(aff.replyText, /PR｜楽天市場の商品ページ\nhttps:\/\/hb\.afl\.rakuten\.co\.jp/);
     assert.match(aff.replyText, /投稿時点の情報/);
+    assert.doesNotMatch(aff.replyText, /⤵️/);
+  });
+
+  it("builds affiliate carousel as one-message cover, data pages, angle page and CTA", async () => {
+    const client = createMockOpenAI([
+      {
+        parentText: "炭酸水のケース買い、1本あたりで見てますか？\n24本で表示2,980円、実質2,709円。\n商品ページは返信に載せています。",
+        replyPitch: "ケースで玄関まで届けてほしい人向け。置き場所は先に確認を。",
+        topicTag: "楽天購入品",
+        cover: { kicker: "炭酸水をケース買いするなら", hook: "【保存版】24本で\n実質2,709円", marker: "実質2,709円" },
+        angle_point: { heading: "こんな人に向いています", note: "重いケースを玄関で受け取りたい人。" },
+      },
+    ]);
+    const draft = await generatePostDraft({
+      slot: "affiliate",
+      nicheConfig,
+      eventInfo,
+      item: {
+        itemName: "ラベルレス炭酸水 24本",
+        itemPrice: 2980,
+        effectivePrice: 2709,
+        pointRate: 10,
+        reviewAverage: 4.6,
+        reviewCount: 850,
+        postageFlag: 0,
+        affiliateUrl: "https://hb.afl.rakuten.co.jp/hgc/mock123/",
+      },
+      now,
+      openaiClient: client,
+    });
+    assert.deepEqual(draft.slides.map((s) => s.type), ["cover", "point", "point", "point", "cta"]);
+    const [cover, price, review] = draft.slides;
+    assert.equal(cover.hook, "24本で\n実質2,709円");
+    assert.equal(cover.marker, "実質2,709円");
+    assert.equal(price.figure, "実質2,709円");
+    assert.match(price.note, /表示2,980円・ポイント10倍/);
+    assert.match(price.note, /送料無料/);
+    assert.equal(review.figure, "★4.6");
+    assert.match(review.note, /850件/);
+    assert.match(client.calls[0].messages[1].content, /送料: 送料無料/);
+  });
+
+  it("finalizes affiliate parent and reply PR disclosure placement", () => {
+    assert.equal(finalizeAffiliateParent("【PR】洗剤が実質656円"), "洗剤が実質656円\n\n#PR");
+    assert.equal(finalizeAffiliateParent("#PR 洗剤が実質656円 #PR"), "洗剤が実質656円\n\n#PR");
+    assert.equal(finalizeAffiliateParent("PREMIUM洗剤が実質656円"), "PREMIUM洗剤が実質656円\n\n#PR");
+    const reply = buildAffiliateReply("向いている人の説明 #お得", "https://a.r10.to/abc");
+    assert.equal(reply, "向いている人の説明\n\nPR｜楽天市場の商品ページ\nhttps://a.r10.to/abc\n※価格・ポイント倍率は投稿時点の情報です");
+  });
+
+  it("derives fact pages only from item data", () => {
+    const points = buildItemFactPoints({ itemPrice: 1000, effectivePrice: 1000, pointRate: 1, postageFlag: 1, reviewCount: 0 });
+    assert.equal(points.length, 1);
+    assert.equal(points[0].figure, "1,000円");
+    assert.match(points[0].note, /送料は別途確認/);
+    assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
   });
 
   it("retries automatically with guardrail feedback when validation fails", async () => {
