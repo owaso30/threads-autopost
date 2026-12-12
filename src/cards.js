@@ -105,9 +105,11 @@ export function buildCardSvg({
   index = 0,
   total = 1,
   slot = "value",
-  themeName = "楽天お得・高コスパ日用品速報",
+  brandName = "",
+  themeName = "くらしお得ラボ",
   itemSummary = "",
 } = {}) {
+  const footerLabel = String(brandName || themeName || "").slice(0, 28);
   const isAffiliate = slot === "affiliate";
   const accent = isAffiliate ? "#D97706" : "#0F766E";
   const accentSoft = isAffiliate ? "#FEF3C7" : "#CCFBF1";
@@ -177,7 +179,7 @@ export function buildCardSvg({
 
   <line x1="72" y1="1220" x2="1008" y2="1220" stroke="#E5E7EB" stroke-width="2"/>
   <text x="72" y="1282" font-size="26" font-weight="600" fill="#6B7280">${escapeXml(
-    themeName.slice(0, 28)
+    footerLabel
   )}</text>
   <text x="1008" y="1282" text-anchor="end" font-size="30" font-weight="700" fill="${accent}">${index + 1} / ${total}</text>
 </svg>`;
@@ -189,7 +191,8 @@ export function buildCardSvg({
 export async function renderCarouselCards({
   slides = [],
   slot = "value",
-  themeName = "楽天お得・高コスパ日用品速報",
+  brandName = "",
+  themeName = "くらしお得ラボ",
   itemSummary = "",
   outputDir = "docs/cards",
   prefix = "",
@@ -215,6 +218,7 @@ export async function renderCarouselCards({
       index: i,
       total: slides.length,
       slot,
+      brandName,
       themeName,
       itemSummary,
     });

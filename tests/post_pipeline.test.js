@@ -152,4 +152,29 @@ describe("post pipeline & pending reply recovery", async () => {
       else process.env.CAROUSEL_IMAGE_BASE_URL = prevBase;
     }
   });
+
+  it("passes nicheConfig.brandName to renderCarouselCardsFn", async () => {
+    let capturedRenderArgs = null;
+    const { deps } = baseDeps({
+      renderCarouselCardsFn: async (args) => {
+        capturedRenderArgs = args;
+        return {
+          files: [
+            { path: "/tmp/1.png", relativePath: "docs/cards/1.png", fileName: "1.png", width: 1080, height: 1350, bytes: 20000 },
+          ],
+          fontFiles: ["mock.ttf"],
+        };
+      },
+    });
+    await runPostPipeline({
+      requestedSlot: "value",
+      force: true,
+      dryRun: true,
+      mock: true,
+      now: new Date("2026-12-12T12:00:00+09:00"),
+      deps,
+    });
+    assert.equal(capturedRenderArgs?.brandName, "くらしお得ラボ");
+    assert.equal(capturedRenderArgs?.themeName, nicheConfig.themeName);
+  });
 });
