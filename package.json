@@ -16,6 +16,7 @@
     "bot:dry-run": "DRY_RUN=true node src/cli.js post"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "openai": "^4.52.0"
   }
 }

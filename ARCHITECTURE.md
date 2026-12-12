@@ -24,9 +24,10 @@ Phase 0–3 redesign replacing legacy news/bousai bots with a niche-configurable
 - `src/generate.js`: OpenAI (`gpt-5.4-mini`, JSON mode, injectable client) generation for `engagement`, `value` (with `slides`), and `affiliate` (4 rotating angles: `deal_math`, `failure_avoid`, `event_rush`, `qol_upgrade`, with `slides` and deterministic Rakuten URL + disclaimer footer), auto-retrying up to 2 times on guardrail failure.
 
 ### Phase 2 (Next Batch): Rakuten Scoring & Carousel Rendering
-- `src/rakuten.js`: Rakuten Ichiba API search, effective price calculation, scoring by `reviewCount`, `reviewAverage`, `pointRate`, `postageFlag`.
-- `src/carousel.js`: SVG-to-PNG rendering via `@resvg/resvg-js` into `docs/assets/carousel/` (served over GitHub Pages `CAROUSEL_IMAGE_BASE_URL`), never touching Meta review files in `docs/`.
-- `src/threads.js`: `CAROUSEL` / `IMAGE` / `TEXT` container creation, status polling, and delayed affiliate reply (`REPLY_DELAY_SEC`).
+- `src/rakuten.js`: Rakuten Ichiba API v2026/v2022 search, normalization, and strict affiliate URL validation.
+- `src/scoring.js`: Deterministic hard-cutoff filtering and 0-100 scoring (`priceBand`, `reviews`, `dealValue`, `commission`, `seasonEvent`).
+- `src/cards.js`: SVG-to-PNG rendering via `@resvg/resvg-js` into `docs/cards/` (served over GitHub Pages / `CAROUSEL_IMAGE_BASE_URL`), never touching Meta review files in `docs/`.
+- `src/threads.js`: `CAROUSEL` / `IMAGE` / `TEXT` container creation, status polling, delayed affiliate reply (`REPLY_DELAY_SEC`), media insights, and account insights.
 
 ### Phase 3 (Final Batch): PDCA, Insights & Automation
 - `src/insights.js` & `src/analyze.js`: Media + account insights collection; updates `playbook.json` only when `sampleSize >= minSampleGate` (10) and `views >= minWinViews` (200).
