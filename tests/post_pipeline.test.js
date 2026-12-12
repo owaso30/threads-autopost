@@ -67,15 +67,18 @@ describe("post pipeline & pending reply recovery", async () => {
     }
   });
 
-  it("places the product photo right after the one-message cover card", async () => {
+  async function runAffiliateCapture(extraDeps = {}) {
     let capturedUrls = [];
     let capturedSlides = [];
+    let capturedImage = null;
     const prevBase = process.env.CAROUSEL_IMAGE_BASE_URL;
     process.env.CAROUSEL_IMAGE_BASE_URL = "https://example.github.io/cards";
     try {
       const { deps } = baseDeps({
-        renderCarouselCardsFn: async ({ slides }) => {
+        ...extraDeps,
+        renderCarouselCardsFn: async ({ slides, productImage }) => {
           capturedSlides = slides;
+          capturedImage = productImage;
           return {
             files: slides.map((_, i) => ({
               path: `/tmp/${i + 1}.png`,
@@ -105,11 +108,27 @@ describe("post pipeline & pending reply recovery", async () => {
       if (prevBase === undefined) delete process.env.CAROUSEL_IMAGE_BASE_URL;
       else process.env.CAROUSEL_IMAGE_BASE_URL = prevBase;
     }
-    assert.equal(capturedSlides[0].type, "cover");
-    assert.equal(capturedSlides.at(-1).type, "cta");
+    return { capturedUrls, capturedSlides, capturedImage };
+  }
+
+  it("renders the Rakuten product image into page 2 when it can be fetched", async () => {
+    const img = "data:image/jpeg;base64,/9j/4AAQ";
+    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture({
+      fetchImageDataUriFn: async (url) => (/thumbnail\.image\.rakuten\.co\.jp/.test(url) ? img : ""),
+    });
+    assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "product", "price", "review", "cta"]);
+    assert.equal(capturedImage, img);
+    assert.equal(capturedUrls.length, 5);
+    assert.ok(capturedUrls.every((u) => u.startsWith("https://example.github.io/cards/")));
+  });
+
+  it("falls back to the raw product photo at page 2 when the image cannot be embedded", async () => {
+    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture();
+    assert.deepEqual(capturedSlides.map((s) => s.type), ["cover", "price", "review", "cta"]);
+    assert.equal(capturedImage, "");
     assert.equal(capturedUrls[0], "https://example.github.io/cards/1.png");
     assert.match(capturedUrls[1], /thumbnail\.image\.rakuten\.co\.jp/);
-    assert.equal(capturedUrls.length, capturedSlides.length + 1);
+    assert.equal(capturedUrls.length, 5);
   });
 
   it("queues failed affiliate reply into pending_replies and recovers it later", async () => {

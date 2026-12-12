@@ -3,7 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { buildPublicCardUrls, pruneOldCards, renderCarouselCards } from "./cards.js";
+import {
+  buildPublicCardUrls,
+  fetchImageDataUri,
+  pruneOldCards,
+  renderCarouselCards,
+} from "./cards.js";
 import {
   DRY_RUN,
   loadNicheConfig,
@@ -85,21 +90,39 @@ function createMockOpenAIClient() {
                         kicker: "スーパーDEALで買う人へ",
                         hook: "表示価格で\n比べると損する",
                         marker: "表示価格",
+                        badge: "計算式つき",
                       },
                       points: [
                         {
                           heading: "まず実質価格を出す",
                           figure: "3,280円−656pt",
                           note: "20%還元なら656ポイント。実質2,624円として比べます。",
+                          rows: [
+                            { label: "表示価格", value: "3,280円" },
+                            { label: "還元ポイント", value: "656pt（20%）" },
+                            { label: "実質価格", value: "2,624円" },
+                          ],
+                          tip: "還元はポイントなので、使い道まで決めておくと確実です。",
                         },
                         {
                           heading: "容量で割って比べる",
                           figure: "実質価格÷容量",
                           note: "店頭の特売も同じ1回あたりの単価にそろえると差がはっきりします。",
+                          rows: [
+                            { label: "楽天", value: "実質価格÷容量" },
+                            { label: "店頭特売", value: "売価÷容量" },
+                            { label: "そろえる単位", value: "1回・1mlあたり" },
+                          ],
+                          tip: "詰め替えと本体は容量が違うので別々に計算します。",
                         },
                         {
                           heading: "ポイント上限を確認",
                           note: "還元には上限がある商品も。まとめ買いで上限を超えないか先に見ておきます。",
+                          rows: [
+                            { label: "見る場所", value: "商品ページの注意書き" },
+                            { label: "上限を超えたら", value: "注文を分ける" },
+                          ],
+                          tip: "エントリーが必要なキャンペーンは購入前に済ませます。",
                         },
                       ],
                     }),
@@ -120,13 +143,13 @@ function createMockOpenAIClient() {
                     topicTag: "楽天購入品",
                     cover: {
                       kicker: "洗剤をまとめ買いするなら",
-                      hook: "4個セットで\n実質2,624円",
-                      marker: "実質2,624円",
+                      lead: "大容量4個セットが",
                     },
-                    angle_point: {
-                      heading: "こんな人に向いています",
-                      note: "重たい洗剤を玄関で受け取りたい人。送料無料で買い回りの1店舗にも数えられます。",
-                    },
+                    fit_checks: [
+                      "重たい洗剤を玄関で受け取りたい人",
+                      "詰め替えのストックを切らしたくない人",
+                      "買い回りの店舗数を増やしたい人",
+                    ],
                   }),
                 },
               },
@@ -244,6 +267,7 @@ export async function runPostPipeline({
     selectBestRakutenItemFn = mock ? async () => createMockSelection() : selectBestRakutenItem,
     generatePostDraftFn = generatePostDraft,
     renderCarouselCardsFn = renderCarouselCards,
+    fetchImageDataUriFn = mock ? async () => "" : fetchImageDataUri,
     pruneOldCardsFn = pruneOldCards,
     buildPublicCardUrlsFn = buildPublicCardUrls,
     publishCardsToGitFn = publishCardsToGit,
@@ -322,10 +346,14 @@ export async function runPostPipeline({
 
   let cardFiles = [];
   let tempDir = null;
+  let slides = Array.isArray(draft.slides) ? draft.slides : [];
+  let productImage = "";
+  if (targetSlot === "affiliate" && slides.length > 0) {
+    productImage = selection?.item?.imageUrl ? await fetchImageDataUriFn(selection.item.imageUrl) : "";
+    if (!productImage) slides = slides.filter((s) => s.type !== "product");
+  }
   const shouldRenderCards =
-    (targetSlot === "value" || targetSlot === "affiliate") &&
-    Array.isArray(draft.slides) &&
-    draft.slides.length > 0;
+    (targetSlot === "value" || targetSlot === "affiliate") && slides.length > 0;
 
   try {
     if (shouldRenderCards) {
@@ -339,8 +367,9 @@ export async function runPostPipeline({
       }
 
       const rendered = await renderCarouselCardsFn({
-        slides: draft.slides,
+        slides,
         slot: targetSlot,
+        productImage,
         brandName: nicheConfig.brandName || nicheConfig.themeName,
         themeName: nicheConfig.themeName,
         outputDir,
@@ -358,6 +387,7 @@ export async function runPostPipeline({
         topicTag: draft.topicTag,
         parentText: draft.parentText,
         replyText: draft.replyText,
+        productImageEmbedded: Boolean(productImage),
         cardFiles: cardFiles.map((f) => ({
           path: tempDir ? null : f.path,
           fileName: f.fileName,
@@ -392,7 +422,7 @@ export async function runPostPipeline({
       });
     }
 
-    if (targetSlot === "affiliate" && selection?.item?.imageUrl) {
+    if (targetSlot === "affiliate" && !productImage && selection?.item?.imageUrl) {
       imageUrls.splice(imageUrls.length > 0 ? 1 : 0, 0, selection.item.imageUrl);
     }
 
