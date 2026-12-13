@@ -316,6 +316,9 @@ describe("generatePostDraft", async () => {
     await generatePostDraft({ slot: "engagement", nicheConfig, eventInfo, now, openaiClient: client });
     assert.match(prompts[0], /（engagement）/);
     assert.match(prompts[0], /70〜150文字/);
+    assert.match(prompts[0], /69文字以下は不合格/);
+    assert.match(prompts[0], /空行（連続する改行）を1つ以上/);
+    assert.match(prompts[0], /合格例/);
     assert.match(prompts[0], /20字以内/);
     assert.match(prompts[0], /末尾に1回だけ/);
     assert.match(prompts[0], /3つ以上/);
