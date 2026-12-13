@@ -85,6 +85,12 @@ function hasThreeOrMoreListedItems(text) {
 
 function engagementDraftErrors(parent) {
   const errors = [];
+  if (parent.length < 70) {
+    errors.push(`engagement スロットは70文字以上で書いてください (${parent.length}文字)`);
+  }
+  if (!/\n\s*\n/.test(parent)) {
+    errors.push("engagement スロットは段落の間に空行を1つ入れてください");
+  }
   if (!/[？?]\s*$/.test(parent)) {
     errors.push("engagement スロットは末尾を問いかけ（？または?）で締めてください");
   }

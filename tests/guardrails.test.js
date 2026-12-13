@@ -120,7 +120,8 @@ describe("guardrails", async () => {
   it("rejects engagement drafts that pair a 3-item list with どっち or どちら", () => {
     const withCommas = validatePostDraft({
       slot: "engagement",
-      parentText: "家計で削れた実感\n\n固定費、食費、日用品費。\n我慢が続くかは別の話。\n\n手応えがあったのはどっち？",
+      parentText:
+        "家計で削れた実感\n\n固定費、食費、日用品費。\n我慢が続くかは別の話で\n続きやすさも気になる。\n\n手応えがあったのはどっち？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -130,7 +131,8 @@ describe("guardrails", async () => {
 
     const withDots = validatePostDraft({
       slot: "engagement",
-      parentText: "買い方で迷う日\n\nまとめ買い・こまめ買い・都度買い。\n在庫の置き場所も悩む。\n\n続いてるのはどちら？",
+      parentText:
+        "買い方で迷う日\n\nまとめ買い・こまめ買い・都度買い。\n在庫の置き場所も悩むし\n補充のタイミングもズレる。\n\n続いてるのはどちら？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -152,7 +154,8 @@ describe("guardrails", async () => {
   it("rejects engagement drafts with two or more question marks", () => {
     const res = validatePostDraft({
       slot: "engagement",
-      parentText: "今年いちばん削れたのはどれ？\n\n固定費と食費で迷ってる。\n\nどっちが効いた？",
+      parentText:
+        "今年いちばん削れたのはどれ？\n\n固定費と食費で迷ってる。\n日用品費も見ないと\n全体像がつかめない。\n\nどっちが効いた？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -176,7 +179,8 @@ describe("guardrails", async () => {
 
     const notClosed = validatePostDraft({
       slot: "engagement",
-      parentText: "食費の見直し、どこから手を付けた？\n\n我慢が続かないのが悩み。",
+      parentText:
+        "食費の見直し、どこから手を付けた？\n\n我慢が続かないのが悩みで\n日用品費も気になるけど\n順序が決まらない。",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -185,19 +189,49 @@ describe("guardrails", async () => {
     assert.ok(notClosed.errors.some((e) => e.includes("末尾")));
   });
 
+  it("rejects engagement drafts under 70 characters or without a blank line", () => {
+    const tooShort = validatePostDraft({
+      slot: "engagement",
+      parentText: "節約どこから\n\nまとめ買い派、こまめ買い派、どっち？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(tooShort.ok, false);
+    assert.ok(tooShort.errors.some((e) => e.includes("70文字以上")));
+
+    const noBlank = validatePostDraft({
+      slot: "engagement",
+      parentText:
+        "節約って結局どこから効く\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\nまとめ買い派、こまめ買い派、どっち？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(noBlank.ok, false);
+    assert.ok(noBlank.errors.some((e) => e.includes("空行")));
+  });
+
   it("accepts a 2-choice, a 3-choice, and an open engagement question", () => {
     const twoChoice = validatePostDraft({
       slot: "engagement",
-      parentText: "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場所に困る。\n\nまとめ買い派、こまめ買い派、どっち？",
+      parentText:
+        "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
     });
     assert.equal(twoChoice.ok, true, twoChoice.errors.join(" / "));
+    assert.ok(twoChoice.ok && twoChoice.errors.length === 0);
+    assert.ok(
+      "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？"
+        .length >= 70
+    );
 
     const threeChoice = validatePostDraft({
       slot: "engagement",
-      parentText: "家計で削れた実感、どこにある\n\n固定費、食費、日用品費。\n我慢が続くかは別の話。\n\nいちばん手応えがあったのはどれ？",
+      parentText:
+        "家計で削れた実感、どこにある\n\n固定費、食費、日用品費。\n我慢が続くかは別の話で\n続きやすさも気になる。\n\nいちばん手応えがあったのはどれ？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -206,7 +240,8 @@ describe("guardrails", async () => {
 
     const openQuestion = validatePostDraft({
       slot: "engagement",
-      parentText: "買い回り、毎回迷わない\n\n店舗数を増やすと\nつい余計なものまで入る。\n\n最近の失敗談、何がある？",
+      parentText:
+        "買い回り、毎回迷わない\n\n店舗数を増やすと\nつい余計なものまで入る。\n上限ポイントの手前で\n止まるのがいちばん難しい。\n\n最近の失敗談、何がある？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,

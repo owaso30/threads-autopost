@@ -46,7 +46,8 @@ describe("generatePostDraft", async () => {
   it("generates engagement, value, and affiliate drafts with mock OpenAI", async () => {
     const engClient = createMockOpenAI([
       {
-        parentText: "スーパーDEALの日用品まとめ買い、みなさんは洗剤と柔軟剤のどちらを先にストックしますか？ #お得",
+        parentText:
+          "スーパーDEALの日用品まとめ買い\n\n洗剤と柔軟剤で迷うけど\n置き場も考えると悩ましい。\n補充のタイミングもズレやすい。\n\nどっちを先にストックする？ #お得",
         topicTag: "節約",
       },
     ]);
@@ -123,8 +124,10 @@ describe("generatePostDraft", async () => {
   it("builds a single affiliate card with price, points, shipping, and reviews", async () => {
     const client = createMockOpenAI([
       {
-        parentText: "炭酸水のケース買い、1本あたりで見てますか？\n24本で表示2,980円、実質2,709円。\n商品ページは返信に載せています。",
-        replyPitch: "ケースで玄関まで届けてほしい人向け。置き場所は先に確認を。",
+        parentText:
+          "重い炭酸水、玄関まで届く\n\nラベルレス24本なら\n分別の手間も減らせる。\n実質2,709円が目安。\n\n商品ページは返信に載せています。",
+        replyPitch:
+          "ケースで玄関まで届けてほしい人に合いやすいです。置き場の広さと、1日どのくらい飲むかはページで確認してみてください。",
         topicTag: "楽天購入品",
         cover: { kicker: "炭酸水をケース買いするなら", lead: "【保存版】24本が" },
         fit_checks: ["重いケースを玄関で受け取りたい人", "ラベルをはがす手間を省きたい人", "1日3本飲む人"],
@@ -215,10 +218,9 @@ describe("generatePostDraft", async () => {
     assert.equal(plain[0].hook, "1,000円");
     assert.equal(plain[0].burst, null);
     assert.deepEqual(plain[0].facts.map((f) => [f.label, f.value]), [
-      ["ポイント", "1倍"],
       ["送料", "別途"],
     ]);
-    assert.ok(!plain[0].facts.some((f) => f.label === "1個あたり" || f.label === "表示価格"));
+    assert.ok(!plain[0].facts.some((f) => f.label === "ポイント" || f.label === "1個あたり" || f.label === "表示価格"));
 
     const onePercent = buildAffiliateSlides({ item: { itemName: "帽子", itemPrice: 1887, effectivePrice: 1868, pointRate: 1, postageFlag: 0, reviewAverage: 4.48, reviewCount: 3465 } });
     assert.equal(onePercent[0].hook, "1,887円");
@@ -226,12 +228,12 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(
       onePercent[0].facts.map((f) => [f.label, f.value]),
       [
-        ["ポイント", "1倍"],
         ["送料", "無料"],
         ["レビュー", "3,465件"],
         ["評価", "★4.48"],
       ]
     );
+    assert.ok(!onePercent[0].facts.some((f) => f.label === "ポイント"));
     const packed = buildAffiliateSlides({ item: { itemName: "洗剤 4個セット", itemPrice: 2000, pointRate: 1, postageFlag: 0, reviewAverage: 4.5, reviewCount: 120 } });
     assert.equal(packed[0].name, "洗剤 4個セット");
     assert.deepEqual(packed[0].facts.find((f) => f.label === "1個あたり"), { label: "1個あたり", value: "約500円" });
@@ -299,7 +301,8 @@ describe("generatePostDraft", async () => {
                 {
                   message: {
                     content: JSON.stringify({
-                      parentText: "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場所に困る。\n\nまとめ買い派、こまめ買い派、どっち？",
+                      parentText:
+                        "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？",
                       topicTag: "節約",
                     }),
                   },
@@ -346,7 +349,8 @@ describe("generatePostDraft", async () => {
         topicTag: "暮らし",
       },
       {
-        parentText: "日用品のストック、切らす前に買う派とこまめ派、どっち？",
+        parentText:
+          "日用品のストック管理\n\n切らす前に補充する派と\n底が見えてから買う派で分かれる。\n置き場の余裕も関係する。\n\n切らす前派、こまめ派、どっち？",
         topicTag: "暮らし",
       },
     ]);
