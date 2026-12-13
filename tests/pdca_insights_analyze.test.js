@@ -1,11 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { analyzePlaybook } from "../src/analyze.js";
+import { analyzePlaybook } from "../src/pdca/analyze.js";
 import {
   evaluateVerdicts,
   refreshAccountInsights,
   refreshPostInsights,
-} from "../src/insights.js";
+} from "../src/pdca/insights.js";
 
 describe("PDCA insights & analyze", () => {
   const now = new Date("2026-12-12T18:00:00+09:00");

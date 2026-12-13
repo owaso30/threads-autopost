@@ -1,10 +1,26 @@
-import { isValidRakutenAffiliateUrl, searchRakutenItems } from "./rakuten.js";
-import { getJstParts, hoursBetween } from "./time.js";
+/**
+ * @fileoverview 楽天市場候補商品の決定論的ハードカットオフ・0〜100 スコアリング・最適商品選定モジュール。
+ *
+ * 責務:
+ * - 商品名・説明文からのセールシグナル抽出（半額・クーポン・スーパーDEAL・1000円ポッキリ・まとめ買い）
+ * - ハードカットオフ適用（正規アフィリURL・最低レビュー数50件/評価4.2以上・価格帯・14日商品重複・直近2投稿ショップ重複排除）
+ * - 透明な 0〜100 点スコア算出（`priceBand:20` + `reviews:25` + `dealValue:30` + `commission:15` + `seasonEvent:10`）
+ * - 優先カテゴリの自動ローテーションおよび上位プールからのランダム選定
+ *
+ * 注意点:
+ * - AI の感覚任せではなく客観指標のみで商品を絞り込むことで、低評価品や非楽天リンク混入を構造的に防ぐ。
+ */
+
+import { isValidRakutenAffiliateUrl, searchRakutenItems } from "../clients/rakuten.js";
+import { getJstParts, hoursBetween } from "../core/time.js";
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Extract deal & promotion signals from item title and caption.
+ * 商品名と説明文からプロモーション・お得シグナルを抽出する。
+ *
+ * @param {Object} [item={}] - 正規化済み商品オブジェクト
+ * @returns {{ hasHalfOff: boolean, hasCoupon: boolean, hasSuperDeal: boolean, has1000Pokkiri: boolean, hasBulk: boolean }}
  */
 export function extractDealSignals(item = {}) {
   const text = `${item.itemName || ""} ${item.itemCaption || ""}`;
@@ -18,7 +34,17 @@ export function extractDealSignals(item = {}) {
 }
 
 /**
- * Apply deterministic hard-cutoff filters to Rakuten candidates.
+ * 決定論的ハードカットオフを適用し、投稿候補として適格な商品のみを抽出する。
+ *
+ * カットオフ基準:
+ * - 正規楽天アフィリエイト URL が存在すること
+ * - レビュー件数 50 件以上かつ評価 4.2 以上（低品質商品の紹介防止）
+ * - 価格が 1,000 円〜上限（通常日 5,500 円 / イベント日・ポイント10倍以上 15,000 円）以内
+ * - 直近 14 日以内の既投稿 `itemCode` および直近 2 件の `shopName` と重複しないこと
+ *
+ * @param {Array<Object>} [items=[]] - 候補商品リスト
+ * @param {Object} [options={}] - イベント情報・投稿履歴・現在日時
+ * @returns {{ eligible: Array<Object>, rejected: Array<{ item: Object, reason: string }> }}
  */
 export function filterEligibleItems(
   items = [],
@@ -53,6 +79,7 @@ export function filterEligibleItems(
       continue;
     }
 
+    // セール日や高還元品はふるさと納税・家電等の高単価帯（最大15,000円）まで許容する
     const isSpecial = Boolean(
       eventInfo?.isEventDay || eventInfo?.isMajorSale || (item.pointRate || 1) >= 10
     );
@@ -78,7 +105,18 @@ export function filterEligibleItems(
 }
 
 /**
- * Score an eligible Rakuten item on a transparent 0-100 scale.
+ * 適格商品を 0〜100 点の透明な基準でスコアリングする。
+ *
+ * 配点内訳（合計最大 100 点）:
+ * - `priceBand` (最大20): Threads で反応が出やすい 1,000〜3,980 円帯を最優先
+ * - `reviews` (最大25): 平均評価（最大15）＋ 対数レビュー件数（最大10）
+ * - `dealValue` (最大30): ポイント倍率・半額・DEAL・クーポン・送料無料
+ * - `commission` (最大15): アフィリエイト料率 × 1.5
+ * - `seasonEvent` (最大10): 季節カテゴリ・季節キーワード・イベント適合度
+ *
+ * @param {Object} item - 正規化済み商品オブジェクト
+ * @param {Object} [context={}] - イベント情報・カテゴリ定義・現在日時
+ * @returns {{ score: number, breakdown: Object, signals: Object }}
  */
 export function scoreRakutenItem(
   item,
@@ -136,6 +174,7 @@ export function scoreRakutenItem(
 
 function prioritizeCategories(categories = [], ownPosts = [], eventInfo = {}, now = new Date()) {
   const { month } = getJstParts(now);
+  // 直近2回のアフィリ投稿と同一カテゴリの連続を避け、ジャンルの偏りを防ぐ
   const recentAffCats = new Set(
     (ownPosts || [])
       .filter((p) => p?.slot === "affiliate" && p?.categoryId)
@@ -164,7 +203,10 @@ function prioritizeCategories(categories = [], ownPosts = [], eventInfo = {}, no
 }
 
 /**
- * Search 2-3 prioritized categories, filter, score, and select a top Rakuten item.
+ * 優先度上位 2〜3 カテゴリを検索し、カットオフ・スコアリングを経て上位候補から 1 商品を選定する。
+ *
+ * @param {Object} [options={}] - ジャンル設定・イベント情報・投稿履歴・DI オプション
+ * @returns {Promise<Object|null>} 選定結果（`item`, `category`, `score`, `breakdown`, `signals`, `candidateCount`）。適格品なし時は `null`
  */
 export async function selectBestRakutenItem({
   nicheConfig = {},
@@ -187,6 +229,7 @@ export async function selectBestRakutenItem({
     if (queries.length === 0) continue;
 
     const query = queries[Math.floor(randomFn() * queries.length)];
+    // 楽天 API の 1 秒あたりリクエスト制限を回避するため検索間に 400ms 待機する
     if (i > 0) await sleepFn(400);
 
     const items = await searchFn({
@@ -221,6 +264,7 @@ export async function selectBestRakutenItem({
     })
     .sort((a, b) => b.score - a.score);
 
+  // 毎回同一トップ商品ばかり選ばれないよう、最高点から 5 点差以内の最大 3 件からランダム選択する
   const topScore = scored[0].score;
   const topPool = scored.filter((s) => topScore - s.score <= 5).slice(0, 3);
   const chosen = topPool[Math.floor(randomFn() * topPool.length)];

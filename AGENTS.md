@@ -1,39 +1,41 @@
 # AGENTS.md — Threads Auto Post Bot (v2)
 
-## Project Goal
-Niche-driven Threads affiliate & daily value bot focused on Rakuten Ichiba deals, household essentials, and time-saving goods (`rakuten-deals-daily`).
-Operates on a strict **70% non-affiliate (engagement/value) : 30% affiliate** cadence with deterministic guardrails and data-driven PDCA.
+## Goal
+`rakuten-deals-daily`（楽天お得・高コスパ日用品＆実用ファッション速報）向け Threads 自動投稿＆PDCA ボット。
+**非アフィリエイト 70%（朝 `engagement` / 昼 `value`：文章のみ）：アフィリエイト 30%（夜 `affiliate`：表紙1枚カード＋遅延リプ）** で運用する。
 
 ## Directory Layout
-- `config/` — Niche definition (`niche.json`) and Rakuten sale calendar (`sale_calendar.json`).
-- `src/` — Clean ESM modules (`config.js`, `time.js`, `events.js`, `store.js`, `schedule.js`, `guardrails.js`, `generate.js`, `rakuten.js`, `scoring.js`, `cards.js`, `threads.js`, `insights.js`, `analyze.js`, `post.js`, `cli.js`).
-- `data/` — Runtime JSON state (`own_posts.json`, `account_insights.json`, `playbook.json`, `winners.json`, `pending_replies.json`, `archive_bousai_own_posts.json`).
-- `docs/` — **Meta App Review static pages** (`index.html`, `privacy.html`, `terms.html`, `deletion.html`, `style.css`, `app-icon.png`) served via GitHub Pages (`main:/docs`).
-- `tests/` — `node:test` unit tests (`*.test.js`).
+- `config/` — ジャンル定義 (`niche.json`)・楽天セールカレンダー (`sale_calendar.json`)
+- `src/cli.js` — CLI エントリポイント（`post` / `learn` / `insights` / `analyze` / `dry-run`）
+- `src/core/` — 設定 (`config.js`)・JST時刻 (`time.js`)・JSON永続化 (`store.js`)
+- `src/clients/` — 楽天検索 API (`rakuten.js`)・Threads Graph API (`threads.js`)
+- `src/content/` — セール判定 (`events.js`)・選定 (`scoring.js`)・ガードレール (`guardrails.js`)・生成 (`generate.js`)・PNGカード (`cards.js`)
+- `src/pipeline/` — 比率/頻度制御 (`schedule.js`)・投稿オーケストレーション (`post.js`)
+- `src/pdca/` — インサイト収集 (`insights.js`)・サンプルゲート分析 (`analyze.js`)
+- `cloudflare-worker/` — 定刻起動用 Cloudflare Workers Cron (`src/index.js`, `wrangler.toml`)
+- `data/` — 実行時状態 JSON（`version: 2`）
+- `docs/` — Meta 審査用静的ページ（`index.html`, `privacy.html`, `terms.html`, `deletion.html`, `style.css`, `app-icon.png`）およびカード画像公開先 (`docs/cards/`)
+- `tests/` — `node:test` 単体テスト
 
 ## Absolute Prohibitions
-1. **NEVER modify or delete existing `docs/` Meta review files** (`app-icon.png`, `deletion.html`, `index.html`, `privacy.html`, `style.css`, `terms.html`). Generated carousel PNGs in Batch 2+ must go to a separate subdirectory (e.g., `docs/assets/carousel/`).
-2. **NEVER reintroduce Amazon auto-search fallback or Rakuten-image borrowing** for non-Rakuten links. All affiliate links must be genuine Rakuten affiliate URLs (`hb.afl.rakuten.co.jp` or `a.r10.to`).
-3. **NEVER fabricate first-person product ownership/usage** ("実際に使ってみたら", "昨日届いた", etc.). Posts must rely on objective data (price, point rate, unit price, review score/count) and practical buyer perspectives.
-4. **NEVER spam hashtags** in post bodies. Only `#PR` / `【PR】` is allowed; `topic_tag` must be a single tag from `config/niche.json#allowedTopicTags`.
-5. **NEVER output or commit secrets** (`.env`, API keys, access tokens).
+1. **NEVER modify or delete Meta review files in `docs/`** (`app-icon.png`, `deletion.html`, `index.html`, `privacy.html`, `style.css`, `terms.html`). Generated PNGs go only to `docs/cards/`.
+2. **NEVER delete or break `data/` state schemas** or `cloudflare-worker/` ↔ `.github/workflows/threads-bot.yml` cron contracts.
+3. **NEVER allow non-Rakuten affiliate URLs or embed Rakuten product images into cards.** Links must be `hb.afl.rakuten.co.jp` or `a.r10.to`.
+4. **NEVER fabricate first-person ownership/usage** or spam hashtags (`#PR` and single `allowedTopicTags` only).
+5. **NEVER commit secrets** (`.env`, tokens, API keys).
 
-## Key Commands
+## Commands & Git Config
 ```sh
-npm test              # Run all node:test unit tests
-npm run bot:dry-run   # Dry-run post pipeline without publishing
-npm run bot:post      # Execute scheduled post
-npm run bot:learn     # Collect insights and update playbook
+npm test                                  # 全単体テスト
+node src/cli.js dry-run --slot all --mock # モック E2E 検証
+npm run bot:post                          # 投稿パイプライン実行
+npm run bot:learn                         # インサイト収集 + 分析
 ```
-
-## Git Local Config Rule
-Before committing in this repository, ensure local git author is set to:
+コミット前のローカル Git ユーザー設定:
 ```sh
 git config --local user.name "owaso30"
 git config --local user.email "109898108+owaso30@users.noreply.github.com"
 ```
 
-## Coding Conventions
-- Node.js >= 22 ESM (`"type": "module"`).
-- Keep functions small, deterministic where possible, and dependency-injectable (e.g., OpenAI client in `generate.js`) for offline testing.
-- All dates/times for scheduling and weekday checks use **JST (UTC+9)**.
+## Conventions
+- Node.js >= 22 ESM (`"type": "module"`), オフラインテスト可能な DI 設計、日時はすべて **JST (UTC+9)**。

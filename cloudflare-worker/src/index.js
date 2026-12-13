@@ -1,3 +1,16 @@
+/**
+ * @fileoverview Cloudflare Workers Cron Triggers から GitHub Actions `workflow_dispatch` を起動する主系スケジューラ。
+ *
+ * 責務:
+ * - `wrangler.toml` で発火した UTC Cron 式を `threads-bot.yml` の `workflow_dispatch` 入力へマッピング
+ * - GitHub REST API を用いた `workflow_dispatch` リクエスト送信と結果ログ記録
+ *
+ * 注意点:
+ * - 投稿スロットには固定値ではなく常に `slot: "auto"` を渡し、GitHub Actions 側で実行時刻の JST に応じたスロット解決を行う（遅延時でも整合性を保つため）。
+ * - `wrangler.toml` の `main = "src/index.js"` および `[triggers]` とは 1 対 1 で対応しているため、Cron 式を変更する際は両者を同期させること。
+ */
+
+/** UTC Cron 式と GitHub Actions `workflow_dispatch` inputs の対応表 */
 export const CRON_INPUT_MAP = {
   "0 22 * * *": { command: "learn" },
   "30 22 * * *": { command: "post", slot: "auto" },
@@ -11,7 +24,10 @@ const DEFAULT_WORKFLOW_ID = "threads-bot.yml";
 const DEFAULT_REF = "main";
 
 /**
- * Resolve GitHub Actions workflow_dispatch inputs from a UTC cron expression.
+ * UTC Cron 式に対応する GitHub Actions `workflow_dispatch` inputs を解決する。
+ *
+ * @param {string} cron - Cloudflare Workers の `controller.cron`（例: `"30 22 * * *"`）
+ * @returns {Object} `workflow_dispatch` へ渡す `inputs` オブジェクト
  */
 export function resolveDispatchInputs(cron) {
   const inputs = CRON_INPUT_MAP[cron];
@@ -22,7 +38,10 @@ export function resolveDispatchInputs(cron) {
 }
 
 /**
- * Trigger GitHub Actions workflow_dispatch for the given cron schedule.
+ * 指定された Cron スケジュールに対応する GitHub Actions ワークフローを `workflow_dispatch` で起動する。
+ *
+ * @param {Object} [params={}] - `{ cron, env, fetchFn, logger }`
+ * @returns {Promise<{ ok: boolean, status: number, url: string, ref: string, inputs: Object }>}
  */
 export async function triggerWorkflowDispatch({
   cron,
@@ -50,6 +69,7 @@ export async function triggerWorkflowDispatch({
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      // GitHub REST API は User-Agent ヘッダがないリクエストを 403 で拒否するため明示付与する
       "User-Agent": "threads-autopost-cron-worker",
       "X-GitHub-Api-Version": "2022-11-28",
     },

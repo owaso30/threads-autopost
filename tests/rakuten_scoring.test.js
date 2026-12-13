@@ -1,17 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadNicheConfig } from "../src/config.js";
+import { loadNicheConfig } from "../src/core/config.js";
 import {
   isValidRakutenAffiliateUrl,
   normalizeRakutenItem,
   searchRakutenItems,
-} from "../src/rakuten.js";
+} from "../src/clients/rakuten.js";
 import {
   extractDealSignals,
   filterEligibleItems,
   scoreRakutenItem,
   selectBestRakutenItem,
-} from "../src/scoring.js";
+} from "../src/content/scoring.js";
 
 describe("rakuten & scoring", async () => {
   const nicheConfig = await loadNicheConfig();

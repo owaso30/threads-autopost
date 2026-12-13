@@ -1,14 +1,15 @@
-import { VALID_SLOTS } from "./schedule.js";
-import { hoursBetween, toJstHour } from "./time.js";
+/**
+ * @fileoverview サンプルゲート付き PDCA 分析・プレイブック／勝ち投稿抽出（PDCA フェーズ2）モジュール。
+ *
+ * 責務:
+ * - スロット別の成熟投稿集計（件数、中央値/平均 views、平均エンゲージメント率、勝敗内訳）
+ * - 少数サンプルによる過学習・ノイズ学習を防ぐための `minSampleGate`（既定 10 件）と `minWinViews`（既定 200）の強制
+ * - ゲート通過時のみ勝ち切り口（`winningAngles`）・勝ちパターン（カテゴリ/トピックタグ/JST投稿時間帯）および `winners.json` を更新
+ */
 
-function median(numbers = []) {
-  const sorted = numbers.filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
-  if (sorted.length === 0) return 0;
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? sorted[mid]
-    : (sorted[mid - 1] + sorted[mid]) / 2;
-}
+import { hoursBetween, toJstHour } from "../core/time.js";
+import { VALID_SLOTS } from "../pipeline/schedule.js";
+import { median } from "./insights.js";
 
 function summarizeSlot(posts, minSampleGate, now) {
   const mature = posts.filter(
@@ -56,7 +57,10 @@ function topKeys(items, keyFn, limit = 5) {
 }
 
 /**
- * Analyze own posts & account insights with noise-prevention sample gates.
+ * 投稿履歴とアカウントインサイトを集計し、サンプルゲートを通過した勝ちパターンのみを学習結果へ反映する。
+ *
+ * @param {Object} [params={}] - `{ ownPosts, accountInsights, nicheConfig, existingPlaybook, now }`
+ * @returns {{ playbook: Object, winners: Array<Object> }} 更新後のプレイブックと勝ち投稿トップ30
  */
 export function analyzePlaybook({
   ownPosts = [],
@@ -76,6 +80,7 @@ export function analyzePlaybook({
     const summary = summarizeSlot(slotPosts, minSampleGate, now);
     bySlot[slot] = summary;
 
+    // 成熟サンプル数がゲートに達したスロットのみ、勝ちパターン学習を解禁する
     if (summary.gatePassed) {
       const slotWins = slotPosts.filter(
         (p) => p.verdict === "win" && Number(p.metrics?.views || 0) >= minWinViews
