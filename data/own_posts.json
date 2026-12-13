@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18126149672471870",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "冬の足元迷い\n\n裏起毛パンツは一枚で済みますが、\nタイツ重ね履きは調整しやすいですよね。\n\n結局、朝の寒さと室内の暑さで\n気持ちが揺れます。\n\n冬はどちら派ですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-13T22:31:04.814Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18110148962642189",
       "replyIds": [],
       "slot": "value",
