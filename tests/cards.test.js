@@ -50,8 +50,11 @@ describe("cards & resvg rendering", () => {
       name: "高濃度洗剤",
       hook: "実質2,624円",
       marker: "実質2,624円",
+      dealBadge: "ポイント20倍でお得",
       burst: { top: "ポイント", main: "20倍" },
       facts: [{ label: "表示価格", value: "3,280円" }, { label: "レビュー", value: "1,420件" }, { label: "送料", value: "無料" }],
+      merits: ["ポイント20倍で実質2,624円", "大容量で補充の手間を軽減"],
+      fitChecks: ["重たい洗剤を玄関で受け取りたい方", "買い回りの店舗数を増やしたい方"],
     },
     {
       type: "product",
@@ -91,6 +94,11 @@ describe("cards & resvg rendering", () => {
     assert.match(aff, /filter="url\(#fiber\)"/);
     assert.match(aff, />表示価格</);
     assert.match(aff, />1,420件</);
+    assert.match(aff, /ポイント20倍でお得/);
+    assert.match(aff, /ここがお得＆注目メリット/);
+    assert.match(aff, /大容量で補充の手間を軽減/);
+    assert.match(aff, /こんな方におすすめ！/);
+    assert.match(aff, /重たい洗剤を玄関で受け取りたい方/);
 
     const noImage = buildCardSvg({ slide: affSlides[0], index: 0, slot: "affiliate", brandName: "くらしお得ラボ", themeName: "楽天お得・高コスパ日用品速報" });
     assert.equal(noImage, aff);

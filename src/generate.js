@@ -81,27 +81,26 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
     return [
       `今日は ${dateLabel}（${eventLine} / 季節キーワード: ${seasonLine}）です。`,
       `スロット: 朝の会話投稿（engagement）。テーマ: ${theme}`,
-      "要件（競合で伸びている文章投稿は70〜140字、中央値115〜139字。Threadsは1投稿1テーマでリプライと会話を促す。画像は付けない）:",
+      "要件（競合で伸びている文章投稿は70〜150字。Threadsは1投稿1テーマでリプライと会話を促す。画像は付けない）:",
       "- parentText: 改行込みで70〜150文字。69文字以下は不合格。スマホ1画面で読める長さ。",
       "- 必ず空行（連続する改行）を1つ以上入れる。1つの長い段落だけの投稿は不合格。",
-      "- 1行目は20字以内の共感フック、または日常の疑問・あるある（例: 節約って結局どこから効く / 買い回り、毎回迷わない）。1行目に「？」は付けない。末尾の問いかけと内容を重ねない。",
+      "- 【最重要】AI感・教科書的・一般論・説教調を完全に排除する。「高すぎると見送りがち、安すぎると買い直しが増える」「今日からは〜しよう」「〜が大切です」「〜決めないで」「失敗しないコツは〜」のような解説AI的・上から目線の言い回しは禁止。",
+      "- 暮らしや買い物の中で、誰でも経験があるのに言語化できていなかった『小さな心理・矛盾・本音・もったいなさ』を突き、『そう言われたらそうだよね』と共感できる内容にする。",
+      "- 【口調】基本は丁寧な「です・ます」調にする（〜ですよね、〜たりします、〜ませんか、〜ですか？、〜でしょうか？、〜どちらですか？）。1行目のフックのみ体言止め可。タメ口（〜だよね、〜してる？、〜どう？、〜どっち？、〜どれ？、〜ちょうどいい？、〜しないで、〜見よう、〜しよう）は絶対に使わない。",
+      "- 1行目は20字以内の共感フック（体言止め、または「〜ですよね」「〜ませんか」の丁寧な語りかけ）。1行目に「？」は付けない。末尾の問いかけと内容を重ねない。",
       "- 2行目以降は1行15〜25字前後で改行し、段落の間に空行を1つ入れる。全体は3〜5行＋空行。改行なしの長文ベタ打ちは禁止。1行は60字未満。",
-      "- 生活者としてのリアルな迷いや観点を1〜2行添えて、返信の心理的ハードルを下げる（例: 食費は我慢が続かない / 買いすぎると置き場所に困る）。未所持の商品を使った・届いたという体験は書かない。",
+      "- 未所持の商品を使った・届いたという体験は書かない。",
       "- 質問（「？」または「?」）は投稿の末尾に1回だけ。1行目と末尾で質問を重複させない。",
-      "- 2択のときだけ「どっち」「どちら」を使う。疑問符は末尾の1つだけ（例: まとめ買い派、こまめ買い派、どっち？）。「まとめ買い派？こまめ買い派？」のように「？」を2つ置かない。",
-      "- 3つ以上の選択肢を「、」や「・」で並べたときは「どれ」「どれが一番」を使う。「どっち」「どちら」は絶対に使わない（例: 固定費、食費、日用品費。いちばん効いたのはどれ？）。",
-      "- 自由回答（工夫・失敗談・おすすめ募集）は「どうしてる？」「何がある？」など開いた問いにする。",
-      "- 「〇〇カテゴリはどれですか？」のような硬いアンケート調は避け、自然な話し言葉にする。",
+      "- 2択のときだけ「どちら」を使う（タメ口の「どっち」は禁止）。3つ以上の選択肢を「、」や「・」で並べたときは「どれ」を使う（「どちら」「どっち」は絶対に使わない）。",
       "- URLやPR表記は一切入れない。",
-      "- 合格例（この長さ・空行・末尾1問の型を守る。内容はテーマに合わせて変える）:",
-      "節約って結局どこから効く",
+      "- 合格例（この感覚的な共感・ですます口調・空行・末尾1問の型を守る。内容はテーマに合わせて変える）:",
+      "安いからと買った日用品ほど、",
+      "なぜか棚の奥で余りがちですよね。",
       "",
-      "食費は我慢が続かないし",
-      "日用品は置き場にも困る。",
-      "固定費は手続きが面倒で",
-      "後回しにしがち。",
+      "結局いちばんコスパが良いのは、",
+      "毎日迷わず手に取れる定番品だったりします。",
       "",
-      "まとめ買い派、こまめ買い派、どっち？",
+      "みなさんが『安さより定番に戻した』日用品は何ですか？",
       '- JSON出力形式: { "parentText": "...", "topicTag": "..." }',
       feedbackBlock,
     ].join("\n");
@@ -113,11 +112,23 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
       `今日は ${dateLabel}（${eventLine} / 季節キーワード: ${seasonLine}）です。`,
       `スロット: 昼のお得ノウハウ投稿（value）。テーマ: ${theme}`,
       "要件（Threadsで伸びている楽天お得系アカウントの文章だけの投稿の型に合わせる。画像は付けない）:",
-      "- parentText: 90〜170文字。1行目は思い込みや損を突く20字以内のフック（例: 大容量＝お得、って思い込んでない？）。",
-      "- 2行目以降は1行15〜25字で改行し、段落の間は空行を1つ入れる。中身は具体例1つ（数字は「例えば」「計算例」と分かる書き方）と、今日からできる見方を1つだけ。箇条書きの記号は使わない。",
-      "- 最後の1行は読者が一言で返信できる2択の問いかけで終える（例: みんなは大容量派？小さい方派？）。必ず「？」で終える。",
+      "- parentText: 90〜170文字。1行15〜25字前後で改行し、段落の間は空行を1つ入れる。箇条書きの記号は使わない。",
+      "- 【最重要】AI感・教科書的・一般論・説教調を完全に排除する。「今日からは〜しよう」「〜が大切です」「〜決めないで」「失敗しないコツは〜」のような上から目線の言い回しは禁止。",
+      "- 買い物やレビュー・ポイント計算で誰もが感じるリアルな気づきや本音（「そう言われたらそうだよね」と思える視点）を軸に、具体例や判断基準を1つだけ分かりやすく書く。",
+      "- 【口調】基本は丁寧な「です・ます」調にする（〜ですよね、〜たりします、〜です、〜ますか？、〜でしょうか？、〜どちらですか？）。1行目のフックのみ体言止め可。タメ口（〜だよね、〜してる？、〜どう？、〜どっち？、〜どれ？、〜思い込んでない？、〜しないで、〜しよう）は絶対に使わない。",
+      "- 1行目は20字以内の共感フック（体言止め、または「〜ですよね」「〜ませんか」の丁寧な語りかけ）。1行目に「？」は付けない。",
+      "- 疑問符（「？」または「?」）は末尾の1回だけ。最後の1行は読者が一言で返信できる丁寧な問いかけ（〜ですか？／〜ますか？／〜どちらですか？）で終える。",
       "- 自分や家族が買った・使ったという体験談は書かない。URLやPR表記は一切入れない。",
       "- 数字は楽天の公式ルールとして広く知られたものか、計算例であることが分かる書き方だけにする。",
+      "- 合格例:",
+      "★4.5の高評価でも、星1〜2のレビューを",
+      "開くと急に買う気が冷める瞬間ってありますよね。",
+      "",
+      "『梱包が雑』くらいならまだしも、",
+      "『写真と別物』『2回で壊れた』が並ぶときは要注意です。",
+      "",
+      "みなさんは星の数と低評価の中身、",
+      "どちらを先に見ていますか？",
       '- JSON出力形式: { "parentText": "...", "topicTag": "..." }',
       feedbackBlock,
     ].join("\n");
@@ -147,10 +158,12 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
     "- 画像カードと数字を丸かぶりさせない。表示価格・実質価格・送料・レビュー件数・評価を全部並べて読まない。効く数字は1〜2点に絞る。",
     "- replyPitch: 60〜160文字。友達や詳しい生活者が一言添えるような自然な話し言葉で、どんな人に合うかと買う前に確認したい点（サイズ感・容量・送料条件など）を書く。「〜したい人向け。〜を兼ねたい場合に候補。〜を確認したいです。」のような硬い要約調は禁止。URLや注意書きは書かない。",
     "- cover: { kicker: 誰向け・どの場面か（12字以内）, lead: 表紙1行目。商品ジャンルを短く言い、2行目の価格（「実質◯円」または「◯円」）につながる形（10字以内・末尾は「が」「で」など。例: 大容量の洗剤が） }。2行目の価格はコード側で入れるので書かない。",
-    "- fit_checks: こんな人に向いているかのチェック項目を3つ（各20字以内・数字を使わない・客観的な用途や場面で書く）。",
+    "- deal_badge: なぜお得なのかを一言で強調するポップ帯テキスト（10〜16字以内。例: ポイント還元でお得 / まとめ買い高コスパ / 送料無料で試しやすい）。商品データと矛盾しない内容にし、数字は商品データ由来のみ。",
+    "- merits: 買うメリット・想定されるメリット・なぜお得なのかの強調コピーを2点（各14〜22字程度。例: 重い詰め替えを玄関まで届けてもらえる / ポイント還元で1個あたりお得）。数字を使う場合は商品データ由来のみ、未所持品の虚偽体験表現禁止。",
+    "- fit_checks: こんな方におすすめ・誰向けかのターゲット訴求を2〜3点（各14〜20字以内・数字を使わない・客観的な用途や場面で書く）。",
     "- 数字は上の商品データにあるものだけを使う（価格・倍率・件数・評価・商品名に含まれる数量）。",
     "- 未所持品のため「使ってみた」「届いた」等の虚偽体験表現は厳禁。",
-    '- JSON出力形式: { "parentText": "...", "replyPitch": "...", "topicTag": "...", "cover": { "kicker": "...", "lead": "..." }, "fit_checks": ["...", "...", "..."] }',
+    '- JSON出力形式: { "parentText": "...", "replyPitch": "...", "topicTag": "...", "cover": { "kicker": "...", "lead": "..." }, "deal_badge": "...", "merits": ["...", "..."], "fit_checks": ["...", "...", "..."] }',
     feedbackBlock,
   ].join("\n");
 }
@@ -308,18 +321,51 @@ export function cleanProductName(itemName = "") {
     .slice(0, 46);
 }
 
+const PROMO_NOISE_PHRASES = [
+  /ゆうパケット対象/g,
+  /ゆうパケット/g,
+  /メール便/g,
+  /ネコポス/g,
+  /宅配便/g,
+  /ポスト投函/g,
+  /送料無料/g,
+  /送料込/g,
+  /ポイント\s*\d+\s*倍/g,
+  /P\s*\d+\s*倍/gi,
+  /\d[\d,]*\s*円\s*ポッキリ/g,
+  /スーパー\s*DEAL/gi,
+  /お買い物マラソン/g,
+  /スーパー\s*SALE/gi,
+  /タイムセール/g,
+  /メディア紹介/g,
+  /紹介商品/g,
+  /あさイチ[^\s]*/g,
+  /テレビ[^\s]*/g,
+  /クーポン[^\s]*/g,
+  /楽天\s*\d+\s*位/g,
+];
+
+const NOISE_TOKEN_REGEX =
+  /^(?:ゆうパケット|メール便|ネコポス|宅配便|即納|あす楽|翌日配送|半額|DEAL|買い回り|限定|特価|NHK|TV|公式|正規|正規品|対象|人気|おすすめ)$/i;
+
 /**
  * A short product label made of whole tokens from the item name.
- * Stops before a token would be cut mid-word, and skips promo phrases.
+ * Preserves text inside brackets, strips promo/shipping/media noise, and avoids cutting tokens mid-word.
  */
 export function shortProductLabel(itemName = "", maxChars = 14) {
-  const cleaned = String(itemName)
-    .replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|＼[^／]*／|＜[^＞]*＞|<[^>]*>/g, " ")
-    .replace(/[★☆◆◇■□●○※!！]+/g, " ")
-    .replace(/送料無料|ポイント\s*\d+\s*倍|\d[\d,]*\s*円\s*ポッキリ/g, " ")
+  let cleaned = String(itemName)
+    .replace(/[【】［］\[\]＼／＜＞<>「」『』()（）|｜・/]+/g, " ")
+    .replace(/[★☆◆◇■□●○※!！]+/g, " ");
+  for (const pattern of PROMO_NOISE_PHRASES) {
+    cleaned = cleaned.replace(pattern, " ");
+  }
+  const tokens = cleaned
     .replace(/\s+/g, " ")
-    .trim();
-  const tokens = cleaned.split(" ").filter(Boolean);
+    .trim()
+    .split(" ")
+    .map((tok) => tok.replace(/^[\s・,，.。:：;；\-‐—~～]+|[\s・,，.。:：;；\-‐—~～]+$/g, ""))
+    .filter((tok) => tok && !NOISE_TOKEN_REGEX.test(tok));
+
   const kept = [];
   let len = 0;
   for (const tok of tokens) {
@@ -367,10 +413,59 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   if (!lead || findUnsupportedNumbers(lead, ctx).length > 0) lead = "";
   const kicker = cleanText(coverIn.kicker || "楽天でまとめ買いするなら", 14).replace(/\d+/g, "");
   const fromName = shortProductLabel(item.itemName);
-  const name = fromName || lead.replace(/[がでをに]$/u, "");
+  const leadBase = lead.replace(/[がでをに]$/u, "").trim();
+  const leadIsQuantityOnly = /^[\d.,]+\s*[個本袋枚ロールパック箱缶足組セット円倍]+$/.test(leadBase);
+  const name =
+    fromName && ([...fromName].length > 4 || !leadBase || leadIsQuantityOnly)
+      ? fromName
+      : leadBase || fromName;
 
   const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
   const burst = f.rate >= 2 ? { top: "ポイント", main: `${f.rate}倍` } : null;
+
+  const rawBadge = cleanText(parsed.deal_badge || parsed.why_deal || "", 18).replace(/\n/g, "");
+  const fallbackBadge = f.hasDiscount
+    ? `ポイント${f.rate}倍でお得`
+    : f.pack && f.unitPrice
+      ? "まとめ買い高コスパ"
+      : f.freeShipping
+        ? "送料無料で試しやすい"
+        : f.reviewCount >= 100
+          ? "高評価レビュー多数"
+          : "毎日使える定番品";
+  const dealBadge = rawBadge && findUnsupportedNumbers(rawBadge, ctx).length === 0 ? rawBadge : fallbackBadge;
+
+  const rawMerits = Array.isArray(parsed.merits) ? parsed.merits : [];
+  const safeMerits = rawMerits
+    .map((m) => cleanText(m, 26).replace(/\n/g, ""))
+    .filter((m) => m && findUnsupportedNumbers(m, ctx).length === 0)
+    .slice(0, 2);
+  if (safeMerits.length < 2) {
+    if (f.hasDiscount && !safeMerits.some((m) => m.includes("実質"))) {
+      safeMerits.push(`ポイント${f.rate}倍で実質${yen(f.effective)}`);
+    }
+    if (safeMerits.length < 2 && f.pack && f.unitPrice && !safeMerits.some((m) => m.includes("あたり"))) {
+      safeMerits.push(`1${f.pack.unit}あたり約${yen(f.unitPrice)}で高コスパ`);
+    }
+    if (safeMerits.length < 2 && f.freeShipping && !safeMerits.some((m) => m.includes("送料無料"))) {
+      safeMerits.push("送料無料で自宅まで届く手軽さ");
+    }
+    if (safeMerits.length < 2 && f.reviewCount >= 50 && !safeMerits.some((m) => m.includes("レビュー"))) {
+      safeMerits.push(`レビュー${countText}の実績で選びやすい`);
+    }
+    if (safeMerits.length === 0) {
+      safeMerits.push("毎日の暮らしで使いやすい定番品");
+    }
+  }
+
+  const rawFits = Array.isArray(parsed.fit_checks) ? parsed.fit_checks : [];
+  const safeFits = rawFits
+    .map((c) => cleanText(c, 22).replace(/\n/g, ""))
+    .filter((c) => c && findUnsupportedNumbers(c, ctx).length === 0)
+    .slice(0, 3);
+  if (safeFits.length === 0) {
+    safeFits.push("日々のストックを切らしたくない方", "まとめ買いで手間を減らしたい方");
+  }
 
   return [
     {
@@ -380,7 +475,10 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
       hook: `${prefix}${priceText}`,
       marker: `${prefix}${priceText}`,
       burst,
+      dealBadge,
       facts: buildCoverFacts(f, countText),
+      merits: safeMerits.slice(0, 2),
+      fitChecks: safeFits,
     },
   ];
 }
@@ -467,7 +565,13 @@ export async function generatePostDraft({
       nicheConfig,
     });
     if (slot === "affiliate" && item) {
-      const unsupported = findUnsupportedNumbers(`${parentText}\n${replyText}`, { item, eventInfo, now });
+      const cardTexts = [
+        ...(Array.isArray(parsed.merits) ? parsed.merits : []),
+        ...(Array.isArray(parsed.fit_checks) ? parsed.fit_checks : []),
+        parsed.deal_badge || "",
+        parsed.why_deal || "",
+      ].join("\n");
+      const unsupported = findUnsupportedNumbers(`${parentText}\n${replyText}\n${cardTexts}`, { item, eventInfo, now });
       if (unsupported.length > 0) {
         validation.ok = false;
         validation.errors.push(

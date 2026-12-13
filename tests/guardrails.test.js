@@ -212,26 +212,22 @@ describe("guardrails", async () => {
     assert.ok(noBlank.errors.some((e) => e.includes("空行")));
   });
 
-  it("accepts a 2-choice, a 3-choice, and an open engagement question", () => {
+  it("accepts a 2-choice, a 3-choice, and an open engagement question in polite tone", () => {
     const twoChoice = validatePostDraft({
       slot: "engagement",
       parentText:
-        "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？",
+        "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\nまとめ買い派とこまめ買い派、どちらが多いですか？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
     });
     assert.equal(twoChoice.ok, true, twoChoice.errors.join(" / "));
     assert.ok(twoChoice.ok && twoChoice.errors.length === 0);
-    assert.ok(
-      "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？"
-        .length >= 70
-    );
 
     const threeChoice = validatePostDraft({
       slot: "engagement",
       parentText:
-        "家計で削れた実感、どこにある\n\n固定費、食費、日用品費。\n我慢が続くかは別の話で\n続きやすさも気になる。\n\nいちばん手応えがあったのはどれ？",
+        "家計で削れた実感\n\n固定費、食費、日用品費。\n我慢が続くかは別の話で\n続きやすさも気になりますよね。\n\nいちばん手応えがあったのはどれですか？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
@@ -241,11 +237,46 @@ describe("guardrails", async () => {
     const openQuestion = validatePostDraft({
       slot: "engagement",
       parentText:
-        "買い回り、毎回迷わない\n\n店舗数を増やすと\nつい余計なものまで入る。\n上限ポイントの手前で\n止まるのがいちばん難しい。\n\n最近の失敗談、何がある？",
+        "お買い物マラソンの迷い\n\n店舗数を増やすとつい不要なものまで\nカゴに入れてしまいませんか。\nポイントと出費のバランスが難しいですよね。\n\n買い回りって何店舗くらいで止めていますか？",
       topicTag: "節約",
       now: satNow,
       nicheConfig,
     });
     assert.equal(openQuestion.ok, true, openQuestion.errors.join(" / "));
+  });
+
+  it("rejects casual tone and AI-preachy phrases in engagement and value slots", () => {
+    const casualQuestion = validatePostDraft({
+      slot: "engagement",
+      parentText:
+        "安いからと買った日用品ほど、\n棚の奥で余りがちですよね。\n\n結局は定番品がいちばんです。\n\nみんなはどっちを買ってる？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(casualQuestion.ok, false);
+    assert.ok(casualQuestion.errors.some((e) => e.includes("丁寧な")));
+
+    const casualStatement = validatePostDraft({
+      slot: "value",
+      parentText:
+        "レビューの見方\n\n星の数だけで決めないで。\n今日からは低評価の中身も比べよう。\n\nみなさんはどちらを先に見ていますか？",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(casualStatement.ok, false);
+    assert.ok(casualStatement.errors.some((e) => e.includes("AI的・説教調")));
+    assert.ok(casualStatement.errors.some((e) => e.includes("タメ口・勧誘調")));
+
+    const politeValue = validatePostDraft({
+      slot: "value",
+      parentText:
+        "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\nみなさんは星の数と低評価の中身、どちらを先に見ていますか？",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(politeValue.ok, true, politeValue.errors.join(" / "));
   });
 });

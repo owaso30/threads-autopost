@@ -47,7 +47,7 @@ describe("generatePostDraft", async () => {
     const engClient = createMockOpenAI([
       {
         parentText:
-          "スーパーDEALの日用品まとめ買い\n\n洗剤と柔軟剤で迷うけど\n置き場も考えると悩ましい。\n補充のタイミングもズレやすい。\n\nどっちを先にストックする？ #お得",
+          "スーパーDEALの日用品まとめ買い\n\n洗剤と柔軟剤で迷いますが\n置き場も考えると悩ましいですよね。\n補充のタイミングもズレやすいです。\n\nどちらを先にストックしていますか？ #お得",
         topicTag: "節約",
       },
     ]);
@@ -68,7 +68,8 @@ describe("generatePostDraft", async () => {
         topicTag: "お得情報",
       },
       {
-        parentText: "買い回り、何店舗で止めてる？\n\n1店舗1,000円以上で倍率が上がるので\n上限ポイントから逆算すると\n無駄買いを減らせます。\n\nみんなは5店舗派？10店舗派？",
+        parentText:
+          "お買い物マラソンで『あと1店舗』を埋めようとして、\nつい不要なお菓子までカゴに入れてしまいませんか。\n\nポイントのために払う金額のほうが高くなると分かっていても、\n10店舗の数字を見ると迷いますよね。\n\n買い回りって何店舗くらいで止めていますか？",
         topicTag: "お得情報",
         slides: [{ title: "上限早見表", bullets: ["1,000円以上"] }],
       },
@@ -130,7 +131,9 @@ describe("generatePostDraft", async () => {
           "ケースで玄関まで届けてほしい人に合いやすいです。置き場の広さと、1日どのくらい飲むかはページで確認してみてください。",
         topicTag: "楽天購入品",
         cover: { kicker: "炭酸水をケース買いするなら", lead: "【保存版】24本が" },
-        fit_checks: ["重いケースを玄関で受け取りたい人", "ラベルをはがす手間を省きたい人", "1日3本飲む人"],
+        deal_badge: "ポイント10倍でお得",
+        merits: ["ポイント10倍で実質2,709円・1本約113円", "ラベルレスで分別の手間を省ける"],
+        fit_checks: ["重いケースを玄関で受け取りたい方", "ラベルをはがす手間を省きたい方", "毎日炭酸水を飲む方"],
       },
     ]);
     const draft = await generatePostDraft({
@@ -156,6 +159,9 @@ describe("generatePostDraft", async () => {
     assert.equal(cover.hook, "実質2,709円");
     assert.equal(cover.marker, "実質2,709円");
     assert.deepEqual(cover.burst, { top: "ポイント", main: "10倍" });
+    assert.equal(cover.dealBadge, "ポイント10倍でお得");
+    assert.deepEqual(cover.merits, ["ポイント10倍で実質2,709円・1本約113円", "ラベルレスで分別の手間を省ける"]);
+    assert.deepEqual(cover.fitChecks, ["重いケースを玄関で受け取りたい方", "ラベルをはがす手間を省きたい方", "毎日炭酸水を飲む方"]);
     assert.deepEqual(
       cover.facts.map((f) => [f.label, f.value]),
       [
@@ -258,6 +264,18 @@ describe("generatePostDraft", async () => {
       shortProductLabel("＼ポイント5倍／ フレーバー ナッツ 詰め合わせ nuts link 送料無料 2026 おつまみ セット ギフト"),
       "フレーバー ナッツ"
     );
+    const peelerLabel = shortProductLabel(
+      "【ののじ キャベピィMAX(ダークグリーン)】・ ゆうパケット対象・ NHK 「あさイチ」紹介商品 ・ ピーラー キャベツ 千切り スライサー"
+    );
+    assert.ok(peelerLabel.includes("ののじ"), peelerLabel);
+    assert.ok(peelerLabel.includes("キャベピィMAX"), peelerLabel);
+    assert.ok(!peelerLabel.includes("ゆうパケット"), peelerLabel);
+
+    const leadFallback = buildAffiliateSlides({
+      parsed: { cover: { kicker: "時短調理に", lead: "ののじのキャベツピーラーが" } },
+      item: { itemName: "【公式】・ゆうパケット対象・送料無料", itemPrice: 1540, pointRate: 1, postageFlag: 0 },
+    });
+    assert.equal(leadFallback[0].name, "ののじのキャベツピーラー");
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
     assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
   });
@@ -289,7 +307,7 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(buildCarouselSlides({ slot: "engagement", parsed }), []);
   });
 
-  it("asks engagement posts for one closing question and short lines", async () => {
+  it("asks engagement posts for one closing question and polite empathetic tone", async () => {
     const prompts = [];
     const client = {
       chat: {
@@ -302,7 +320,7 @@ describe("generatePostDraft", async () => {
                   message: {
                     content: JSON.stringify({
                       parentText:
-                        "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場にも困る。\n固定費は手続きが面倒で\n後回しにしがち。\n\nまとめ買い派、こまめ買い派、どっち？",
+                        "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\nみなさんが『安さより定番に戻した』日用品は何ですか？",
                       topicTag: "節約",
                     }),
                   },
@@ -322,26 +340,39 @@ describe("generatePostDraft", async () => {
     assert.match(prompts[0], /20字以内/);
     assert.match(prompts[0], /末尾に1回だけ/);
     assert.match(prompts[0], /3つ以上/);
-    assert.match(prompts[0], /どうしてる？/);
+    assert.match(prompts[0], /です・ます/);
     assert.doesNotMatch(prompts[0], /points|cover/);
   });
 
-  it("asks value posts for a short text with hook line and closing question", async () => {
+  it("asks value posts for polite empathetic text with hook line and closing question", async () => {
     const prompts = [];
     const client = {
       chat: {
         completions: {
           create: async ({ messages }) => {
             prompts.push(messages[1].content);
-            return { choices: [{ message: { content: JSON.stringify({ parentText: "送料込みで比べてる？\n\n例えば…\n\nみんなはどっち派？", topicTag: "お得情報" }) } }] };
+            return {
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      parentText:
+                        "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\nみなさんは星の数と低評価の中身、どちらを先に見ていますか？",
+                      topicTag: "お得情報",
+                    }),
+                  },
+                },
+              ],
+            };
           },
         },
       },
     };
     await generatePostDraft({ slot: "value", nicheConfig, eventInfo, now, openaiClient: client });
     assert.match(prompts[0], /90〜170文字/);
-    assert.match(prompts[0], /1行目は.*20字以内のフック/);
-    assert.match(prompts[0], /「？」で終える/);
+    assert.match(prompts[0], /1行目は20字以内の共感フック/);
+    assert.match(prompts[0], /です・ます/);
+    assert.match(prompts[0], /丁寧な問いかけ/);
     assert.doesNotMatch(prompts[0], /points|cover/);
   });
 
@@ -353,7 +384,7 @@ describe("generatePostDraft", async () => {
       },
       {
         parentText:
-          "日用品のストック管理\n\n切らす前に補充する派と\n底が見えてから買う派で分かれる。\n置き場の余裕も関係する。\n\n切らす前派、こまめ派、どっち？",
+          "日用品のストック管理\n\n切らす前に補充する派と\n底が見えてから買う派で分かれますよね。\n置き場の余裕も関係してきます。\n\nみなさんは切らす前に買いますか？",
         topicTag: "暮らし",
       },
     ]);

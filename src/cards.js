@@ -266,12 +266,21 @@ function defs() {
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
     <linearGradient id="warmScene" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F0592A"/>
-      <stop offset="0.5" stop-color="#C21E1E"/>
-      <stop offset="1" stop-color="#5A0E0E"/>
+      <stop offset="0" stop-color="#FF5E1A"/>
+      <stop offset="0.45" stop-color="#E5231B"/>
+      <stop offset="1" stop-color="#8F1111"/>
     </linearGradient>
+    <radialGradient id="popGlow" cx="0.5" cy="0.32" r="0.68">
+      <stop offset="0" stop-color="#FFE066" stop-opacity="0.36"/>
+      <stop offset="0.55" stop-color="#FF7B00" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#5A0E0E" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="stripes" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
       <rect width="9" height="22" fill="#FFFFFF" fill-opacity="0.07"/>
+    </pattern>
+    <pattern id="popDots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="2.2" fill="#FFD60A" fill-opacity="0.12"/>
+      <circle cx="22" cy="22" r="1.6" fill="#FFFFFF" fill-opacity="0.08"/>
     </pattern>
   </defs>`;
 }
@@ -280,6 +289,30 @@ function paperBackground() {
   return `<rect width="${W}" height="${H}" fill="${C.paper}"/>
   <rect width="${W}" height="${H}" filter="url(#fiber)"/>
   <rect width="${W}" height="${H}" fill="url(#specks)"/>`;
+}
+
+function popCoverBackground() {
+  const cx = 540;
+  const cy = 400;
+  const rays = [];
+  const count = 16;
+  const radius = 1400;
+  for (let i = 0; i < count; i += 2) {
+    const a1 = (Math.PI * 2 * i) / count;
+    const a2 = (Math.PI * 2 * (i + 1)) / count;
+    const x1 = (cx + radius * Math.cos(a1)).toFixed(1);
+    const y1 = (cy + radius * Math.sin(a1)).toFixed(1);
+    const x2 = (cx + radius * Math.cos(a2)).toFixed(1);
+    const y2 = (cy + radius * Math.sin(a2)).toFixed(1);
+    rays.push(`<path d="M${cx} ${cy} L${x1} ${y1} L${x2} ${y2} Z" fill="#FFE066" fill-opacity="0.09"/>`);
+  }
+  return `<rect width="${W}" height="${H}" fill="url(#warmScene)"/>
+  ${rays.join("\n  ")}
+  <rect width="${W}" height="${H}" fill="url(#popGlow)"/>
+  <rect width="${W}" height="${H}" fill="url(#stripes)" opacity="0.65"/>
+  <rect width="${W}" height="${H}" fill="url(#popDots)"/>
+  <rect width="${W}" height="${H}" filter="url(#fiber)" opacity="0.55"/>
+  <rect width="${W}" height="${H}" fill="#140806" fill-opacity="0.18"/>`;
 }
 
 function coverBackground() {
@@ -481,31 +514,71 @@ function priceWidth(prefix, amount, unit, size) {
 
 /* ---------- page builders ---------- */
 
+function buildOutlinedText({ x, y, size, weight = 900, fill = C.white, stroke = "#231815", strokeWidth = 10, spacing = -0.02, anchor = "start", content }) {
+  const ls = spacing ? ` letter-spacing="${(spacing * size).toFixed(1)}"` : "";
+  return `<text x="${x}" y="${y}" font-family="${FONT_FAMILY}" font-size="${size}" font-weight="${weight}" fill="${stroke}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round" text-anchor="${anchor}"${ls}>${content}</text>
+  <text x="${x}" y="${y}" font-family="${FONT_FAMILY}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${ls}>${content}</text>`;
+}
+
 function buildAffiliateCover(s, ctx) {
-  const parts = [coverBackground(), prLabel(true)];
-  let y = 140;
+  const parts = [popCoverBackground()];
+
+  // Top-right pop PR pill
+  const prX = W - M - 82;
+  const prY = 48;
+  parts.push(
+    `<rect x="${prX + 3}" y="${prY + 3}" width="82" height="44" rx="10" fill="#140806" fill-opacity="0.7"/>`,
+    `<rect x="${prX}" y="${prY}" width="82" height="44" rx="10" fill="#140806" fill-opacity="0.82" stroke="${C.yellow}" stroke-width="2.5"/>`,
+    t({ x: prX + 41, y: prY + 31, size: 25, weight: 900, fill: C.white, anchor: "middle", content: "PR" })
+  );
+
+  let y = 48;
   if (s.kicker) {
-    parts.push(tag(s.kicker, M, y).svg);
-    y += 108;
+    const kSize = 32;
+    const maxKickerW = W - M * 2 - 110;
+    const kText = clampLines(wrapJapaneseText(s.kicker, 16), 1)[0];
+    const kW = Math.min(maxKickerW, Math.round(estimateTextWidth(kText, kSize) + 48));
+    const kActualSize = Math.min(kSize, Math.floor((kW - 40) / Math.max(estimateTextWidth(kText, 1), 0.01)));
+    parts.push(
+      `<rect x="${M + 5}" y="${y + 5}" width="${kW}" height="58" rx="10" fill="#231815"/>`,
+      `<rect x="${M}" y="${y}" width="${kW}" height="58" rx="10" fill="${C.yellow}" stroke="#231815" stroke-width="4"/>`,
+      t({ x: M + 22, y: y + 40, size: kActualSize, weight: 900, fill: C.ink, content: escapeXml(kText) })
+    );
+    y += 78;
+  } else {
+    y += 66;
   }
 
   if (s.name) {
-    const nameSize = Math.max(40, Math.min(56, Math.floor(CW / Math.max(estimateTextWidth(s.name, 1, -0.02), 0.01))));
-    parts.push(
-      t({ x: M, y: y + nameSize, size: nameSize, weight: 900, fill: C.white, spacing: -0.02, content: escapeXml(s.name) })
-    );
-    y += nameSize + 28;
+    const nameLines = clampLines(wrapJapaneseText(s.name, 17), 2).filter(Boolean);
+    const nameSize = fitSize(nameLines, 52, 36, CW);
+    nameLines.forEach((line, i) => {
+      parts.push(
+        buildOutlinedText({
+          x: M,
+          y: y + nameSize + i * (nameSize + 10),
+          size: nameSize,
+          fill: C.white,
+          stroke: "#231815",
+          strokeWidth: 9,
+          content: escapeXml(line),
+        })
+      );
+    });
+    y += nameLines.length * (nameSize + 10) + 14;
   }
 
-  const lines = clampLines(String(s.hook || "").split(/\n/).filter(Boolean), 2);
-  const priceWidthLimit = s.burst?.main ? CW - 280 : CW;
-  const size = lines.length > 0 ? fitSize(lines, s.burst?.main ? 108 : 128, 64, priceWidthLimit) : 64;
-  lines.forEach((line, i) => {
+  const priceLines = clampLines(String(s.hook || "").split(/\n/).filter(Boolean), 2);
+  const priceWidthLimit = s.burst?.main ? CW - 270 : CW;
+  const priceSize = priceLines.length > 0 ? fitSize(priceLines, s.burst?.main ? 108 : 126, 62, priceWidthLimit) : 64;
+  priceLines.forEach((line, i) => {
+    const py = y + priceSize + i * priceSize * 1.1;
     parts.push(
+      `<text x="${M}" y="${py}" font-family="${FONT_FAMILY}" font-size="${priceSize}" font-weight="900" fill="#231815" stroke="#231815" stroke-width="14" stroke-linejoin="round" letter-spacing="${(-0.02 * priceSize).toFixed(1)}">${escapeXml(line)}</text>`,
       t({
         x: M,
-        y: y + size + i * size * 1.12,
-        size,
+        y: py,
+        size: priceSize,
         weight: 900,
         fill: C.white,
         spacing: -0.02,
@@ -513,35 +586,146 @@ function buildAffiliateCover(s, ctx) {
       })
     );
   });
-  const priceBottom = y + (lines.length > 0 ? size + Math.max(0, lines.length - 1) * size * 1.12 : 0);
+  const priceBottom = y + (priceLines.length > 0 ? priceSize + Math.max(0, priceLines.length - 1) * priceSize * 1.1 : 0);
 
-  if (s.burst?.main) {
-    const r = 112;
-    parts.push(starburst(W - 160, Math.min(priceBottom - size * 0.2, 560), { top: s.burst.top, main: s.burst.main, r }));
+  let heroBottom = priceBottom;
+  if (s.dealBadge) {
+    const bY = priceBottom + 16;
+    const bText = clampLines(wrapJapaneseText(s.dealBadge, 18), 1)[0];
+    const bSize = 28;
+    const maxBW = s.burst?.main ? CW - 265 : CW;
+    const bW = Math.min(maxBW, Math.round(estimateTextWidth(bText, bSize) + 46));
+    const bActualSize = Math.min(bSize, Math.floor((bW - 38) / Math.max(estimateTextWidth(bText, 1), 0.01)));
+    parts.push(
+      `<rect x="${M + 4}" y="${bY + 4}" width="${bW}" height="50" rx="25" fill="#140806" fill-opacity="0.7"/>`,
+      `<rect x="${M}" y="${bY}" width="${bW}" height="50" rx="25" fill="#1F1412" stroke="${C.yellow}" stroke-width="3"/>`,
+      t({ x: M + 22, y: bY + 35, size: bActualSize, weight: 900, fill: C.yellow, content: escapeXml(bText) })
+    );
+    heroBottom = bY + 54;
   }
 
-  const facts = (s.facts || []).slice(0, 6);
+  if (s.burst?.main) {
+    const r = 116;
+    const burstCy = Math.max(y + 72, Math.min(heroBottom - 36, y + priceSize * 0.72));
+    parts.push(starburst(W - M - 110, burstCy, { top: s.burst.top, main: s.burst.main, r, fill: "#D91E18" }));
+    heroBottom = Math.max(heroBottom, burstCy + r * 0.88);
+  }
+
+  let cursorY = heroBottom + 22;
+
+  // Basic info flyer badges
+  const facts = (s.facts || []).slice(0, 5);
   if (facts.length > 0) {
-    const cols = facts.length === 4 ? 2 : Math.min(3, facts.length);
-    const gap = 16;
+    const cols = facts.length <= 4 ? facts.length : 3;
+    const rowsCount = Math.ceil(facts.length / cols);
+    const gap = 12;
     const bw = (CW - gap * (cols - 1)) / cols;
-    const bh = facts.length > 3 ? 168 : 190;
-    const top = Math.max(priceBottom + 56, 620);
+    const bh = rowsCount === 1 ? 116 : 96;
     facts.forEach((fact, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
       const x = M + col * (bw + gap);
-      const fy = top + row * (bh + gap);
-      const valueSize = Math.min(facts.length > 3 ? 40 : 48, Math.floor((bw - 36) / Math.max(estimateTextWidth(fact.value, 1), 0.01)));
+      const fy = cursorY + row * (bh + gap);
+      const isHighlight = fact.label === "1個あたり" || fact.label === "1本あたり" || fact.label === "評価";
+      const valSize = Math.min(rowsCount === 1 ? 40 : 34, Math.floor((bw - 24) / Math.max(estimateTextWidth(fact.value, 1), 0.01)));
       parts.push(
-        `<rect x="${x.toFixed(0)}" y="${fy}" width="${bw.toFixed(0)}" height="${bh}" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>`,
-        t({ x: x + bw / 2, y: fy + bh * 0.34, size: 26, weight: 700, fill: C.white, anchor: "middle", opacity: 0.8, content: escapeXml(fact.label) }),
-        t({ x: x + bw / 2, y: fy + bh * 0.34 + 64, size: valueSize, weight: 900, fill: C.white, anchor: "middle", spacing: -0.02, content: escapeXml(fact.value) })
+        `<rect x="${x.toFixed(0)}" y="${fy}" width="${bw.toFixed(0)}" height="${bh}" rx="14" fill="${C.white}" stroke="#231815" stroke-width="3"/>`,
+        `<rect x="${x.toFixed(0)}" y="${fy}" width="${bw.toFixed(0)}" height="10" rx="4" fill="${isHighlight ? C.orange : C.red}"/>`,
+        t({ x: x + bw / 2, y: fy + (rowsCount === 1 ? 42 : 36), size: 22, weight: 700, fill: C.sub, anchor: "middle", content: escapeXml(fact.label) }),
+        t({ x: x + bw / 2, y: fy + (rowsCount === 1 ? 92 : 78), size: valSize, weight: 900, fill: isHighlight ? C.red : C.ink, anchor: "middle", spacing: -0.02, content: escapeXml(fact.value) })
+      );
+    });
+    cursorY += rowsCount * bh + (rowsCount - 1) * gap + 20;
+  }
+
+  // Lower area: Block 1 (Merits) & Block 2 (Target / Fit Checks) filling up to y=1262
+  const footerTop = 1282;
+  const availableH = footerTop - 18 - cursorY;
+  const merits = (s.merits || []).slice(0, 2);
+  const fitChecks = (s.fitChecks || []).slice(0, 3);
+
+  if (merits.length > 0 && fitChecks.length > 0) {
+    const gapBetween = 18;
+    const meritsH = Math.min(256, Math.max(190, Math.round(availableH * 0.46)));
+    const fitsH = Math.max(210, availableH - meritsH - gapBetween);
+
+    // Block 1: Merits card
+    const mY = cursorY;
+    parts.push(
+      `<rect x="${M + 5}" y="${mY + 5}" width="${CW}" height="${meritsH}" rx="20" fill="#231815"/>`,
+      `<rect x="${M}" y="${mY}" width="${CW}" height="${meritsH}" rx="20" fill="#FFFDF7" stroke="#231815" stroke-width="4"/>`,
+      `<rect x="${M}" y="${mY}" width="${CW}" height="56" rx="16" fill="${C.red}" stroke="#231815" stroke-width="4"/>`,
+      t({ x: M + 28, y: mY + 39, size: 28, weight: 900, fill: C.yellow, content: "★ ここがお得＆注目メリット" })
+    );
+    const mAreaTop = mY + 72;
+    const mStep = (meritsH - 82) / merits.length;
+    merits.forEach((merit, i) => {
+      const mLines = clampLines(wrapJapaneseText(merit, 23), 2);
+      const mSize = mLines.length > 1 ? 28 : 32;
+      const rowY = mAreaTop + i * mStep + (mStep - mLines.length * (mSize + 6)) / 2 + mSize * 0.85;
+      const badgeCx = M + 46;
+      const badgeCy = rowY - 10;
+      parts.push(
+        `<circle cx="${badgeCx}" cy="${badgeCy}" r="18" fill="${C.yellow}" stroke="#231815" stroke-width="3"/>`,
+        `<polyline points="${badgeCx - 8},${badgeCy} ${badgeCx - 2},${badgeCy + 7} ${badgeCx + 9},${badgeCy - 7}" fill="none" stroke="#231815" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+        ...mLines.map((line, li) =>
+          t({ x: M + 80, y: rowY + li * (mSize + 6), size: mSize, weight: 900, fill: C.ink, content: escapeXml(line) })
+        )
+      );
+    });
+
+    // Block 2: Target / FitChecks card
+    const fY = mY + meritsH + gapBetween;
+    parts.push(
+      `<rect x="${M + 5}" y="${fY + 5}" width="${CW}" height="${fitsH}" rx="20" fill="#140806" fill-opacity="0.65"/>`,
+      `<rect x="${M}" y="${fY}" width="${CW}" height="${fitsH}" rx="20" fill="#231815" stroke="${C.yellow}" stroke-width="4"/>`,
+      `<rect x="${M + 24}" y="${fY + 18}" width="310" height="44" rx="22" fill="${C.yellow}"/>`,
+      t({ x: M + 179, y: fY + 49, size: 26, weight: 900, fill: C.ink, anchor: "middle", content: "こんな方におすすめ！" })
+    );
+    const fAreaTop = fY + 78;
+    const fStep = (fitsH - 90) / fitChecks.length;
+    fitChecks.forEach((fc, i) => {
+      const fLines = clampLines(wrapJapaneseText(fc, 24), 2);
+      const fSize = fLines.length > 1 ? 26 : 30;
+      const rowY = fAreaTop + i * fStep + (fStep - fLines.length * (fSize + 6)) / 2 + fSize * 0.85;
+      const bx = M + 28;
+      const by = rowY - 24;
+      parts.push(
+        `<rect x="${bx}" y="${by}" width="28" height="28" rx="6" fill="${C.orange}" stroke="${C.white}" stroke-width="2"/>`,
+        `<polyline points="${bx + 6},${by + 14} ${bx + 12},${by + 20} ${bx + 22},${by + 8}" fill="none" stroke="${C.white}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        ...fLines.map((line, li) =>
+          t({ x: M + 72, y: rowY + li * (fSize + 6), size: fSize, weight: 700, fill: C.white, content: escapeXml(line) })
+        )
+      );
+    });
+  } else if (merits.length > 0 || fitChecks.length > 0) {
+    const items = merits.length > 0 ? merits : fitChecks;
+    const title = merits.length > 0 ? "★ ここがお得＆注目メリット" : "こんな方におすすめ！";
+    const boxH = Math.min(340, Math.max(200, availableH));
+    parts.push(
+      `<rect x="${M}" y="${cursorY}" width="${CW}" height="${boxH}" rx="20" fill="#FFFDF7" stroke="#231815" stroke-width="4"/>`,
+      `<rect x="${M}" y="${cursorY}" width="${CW}" height="56" rx="16" fill="${C.red}" stroke="#231815" stroke-width="4"/>`,
+      t({ x: M + 28, y: cursorY + 39, size: 28, weight: 900, fill: C.yellow, content: title })
+    );
+    const step = (boxH - 80) / items.length;
+    items.forEach((item, i) => {
+      const iLines = clampLines(wrapJapaneseText(item, 24), 2);
+      const iSize = 30;
+      const rowY = cursorY + 72 + i * step + (step - iLines.length * (iSize + 6)) / 2 + iSize * 0.85;
+      parts.push(
+        ...iLines.map((line, li) =>
+          t({ x: M + 36, y: rowY + li * (iSize + 6), size: iSize, weight: 900, fill: C.ink, content: escapeXml(line) })
+        )
       );
     });
   }
 
-  parts.push(footer(ctx.footerLabel, { dark: true }));
+  // Sleek bottom brand bar
+  parts.push(
+    `<rect x="0" y="${footerTop}" width="${W}" height="${H - footerTop}" fill="#140806" fill-opacity="0.78"/>`,
+    t({ x: W / 2, y: footerTop + 44, size: 26, weight: 900, fill: C.yellow, anchor: "middle", content: escapeXml(ctx.footerLabel || "くらしお得ラボ") })
+  );
+
   return parts;
 }
 
