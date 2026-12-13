@@ -68,7 +68,7 @@ function createMockOpenAIClient() {
                   message: {
                     content: JSON.stringify({
                       parentText:
-                        "お買い物マラソンで日用品をまとめ買いするとき、みなさんは洗剤とトイレットペーパーのどちらを優先して買い回り枠に入れますか？",
+                        "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場所に困る。\n\nまとめ買い派、こまめ買い派、どっち？",
                       topicTag: "節約",
                     }),
                   },

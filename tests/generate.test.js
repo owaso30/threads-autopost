@@ -287,6 +287,39 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(buildCarouselSlides({ slot: "engagement", parsed }), []);
   });
 
+  it("asks engagement posts for one closing question and short lines", async () => {
+    const prompts = [];
+    const client = {
+      chat: {
+        completions: {
+          create: async ({ messages }) => {
+            prompts.push(messages[1].content);
+            return {
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      parentText: "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場所に困る。\n\nまとめ買い派、こまめ買い派、どっち？",
+                      topicTag: "節約",
+                    }),
+                  },
+                },
+              ],
+            };
+          },
+        },
+      },
+    };
+    await generatePostDraft({ slot: "engagement", nicheConfig, eventInfo, now, openaiClient: client });
+    assert.match(prompts[0], /（engagement）/);
+    assert.match(prompts[0], /70〜150文字/);
+    assert.match(prompts[0], /20字以内/);
+    assert.match(prompts[0], /末尾に1回だけ/);
+    assert.match(prompts[0], /3つ以上/);
+    assert.match(prompts[0], /どうしてる？/);
+    assert.doesNotMatch(prompts[0], /points|cover/);
+  });
+
   it("asks value posts for a short text with hook line and closing question", async () => {
     const prompts = [];
     const client = {
@@ -313,7 +346,7 @@ describe("generatePostDraft", async () => {
         topicTag: "暮らし",
       },
       {
-        parentText: "日用品のストック管理、切らす前に補充する派ですか？それとも底が見えてから買う派ですか？",
+        parentText: "日用品のストック、切らす前に買う派とこまめ派、どっち？",
         topicTag: "暮らし",
       },
     ]);

@@ -116,4 +116,101 @@ describe("guardrails", async () => {
     assert.ok(noQuestion.errors.some((e) => e.includes("PR表記を含めることは禁止")));
     assert.ok(noQuestion.errors.some((e) => e.includes("問いかけ")));
   });
+
+  it("rejects engagement drafts that pair a 3-item list with どっち or どちら", () => {
+    const withCommas = validatePostDraft({
+      slot: "engagement",
+      parentText: "家計で削れた実感\n\n固定費、食費、日用品費。\n我慢が続くかは別の話。\n\n手応えがあったのはどっち？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(withCommas.ok, false);
+    assert.ok(withCommas.errors.some((e) => e.includes("どっち")));
+
+    const withDots = validatePostDraft({
+      slot: "engagement",
+      parentText: "買い方で迷う日\n\nまとめ買い・こまめ買い・都度買い。\n在庫の置き場所も悩む。\n\n続いてるのはどちら？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(withDots.ok, false);
+    assert.ok(withDots.errors.some((e) => e.includes("どちら")));
+
+    const trailingBinary = validatePostDraft({
+      slot: "engagement",
+      parentText: "固定費、食費、日用品費、どっち？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(trailingBinary.ok, false);
+    assert.ok(trailingBinary.errors.some((e) => e.includes("どっち")));
+  });
+
+  it("rejects engagement drafts with two or more question marks", () => {
+    const res = validatePostDraft({
+      slot: "engagement",
+      parentText: "今年いちばん削れたのはどれ？\n\n固定費と食費で迷ってる。\n\nどっちが効いた？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes("疑問符")));
+  });
+
+  it("rejects a long unwrapped engagement paragraph and a post that does not end with a question", () => {
+    const longLine = `${"見直しが止まりがち。".repeat(6)}どれ？`;
+    assert.ok(longLine.length >= 60);
+    const longRes = validatePostDraft({
+      slot: "engagement",
+      parentText: longLine,
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(longRes.ok, false);
+    assert.ok(longRes.errors.some((e) => e.includes("60字以上")));
+
+    const notClosed = validatePostDraft({
+      slot: "engagement",
+      parentText: "食費の見直し、どこから手を付けた？\n\n我慢が続かないのが悩み。",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(notClosed.ok, false);
+    assert.ok(notClosed.errors.some((e) => e.includes("末尾")));
+  });
+
+  it("accepts a 2-choice, a 3-choice, and an open engagement question", () => {
+    const twoChoice = validatePostDraft({
+      slot: "engagement",
+      parentText: "節約って結局どこから効く\n\n食費は我慢が続かないし\n日用品は置き場所に困る。\n\nまとめ買い派、こまめ買い派、どっち？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(twoChoice.ok, true, twoChoice.errors.join(" / "));
+
+    const threeChoice = validatePostDraft({
+      slot: "engagement",
+      parentText: "家計で削れた実感、どこにある\n\n固定費、食費、日用品費。\n我慢が続くかは別の話。\n\nいちばん手応えがあったのはどれ？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(threeChoice.ok, true, threeChoice.errors.join(" / "));
+
+    const openQuestion = validatePostDraft({
+      slot: "engagement",
+      parentText: "買い回り、毎回迷わない\n\n店舗数を増やすと\nつい余計なものまで入る。\n\n最近の失敗談、何がある？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(openQuestion.ok, true, openQuestion.errors.join(" / "));
+  });
 });
