@@ -6,8 +6,8 @@
  * - 文字数上限（500字）、許可 `topicTag`、禁止/虚偽体験フレーズ、JST 曜日整合性、直近投稿との重複・2-gram 類似度検査
  * - スロット別ルール検証:
  *   - `affiliate`: 親投稿 URL 禁止・冒頭 PR 禁止・末尾 `#PR` 必須・数字必須・リプライの正規楽天 URL と PR 表示必須
- *   - `engagement`: 70字以上・空行必須・1行60字未満・末尾1問のみ・3択以上で「どっち/どちら」禁止・丁寧な「です・ます」調
- *   - `value`: URL/PR 禁止・末尾1問の問いかけ・丁寧な「です・ます」調・AI 説教調フレーズ禁止
+ *   - `engagement`: 70字以上・空行必須・1行60字未満・3択以上で「どっち/どちら」禁止・丁寧な「です・ます」調・`closingTone`（`question`: 末尾1問 / `statement`: 問いかけ禁止）
+ *   - `value`: URL/PR 禁止・丁寧な「です・ます」調・AI 説教調フレーズ禁止・`closingTone`（`question`: 末尾1問 / `statement`: 問いかけ禁止）
  *
  * 注意点:
  * - `generate.js` の自動リトライ機構はこのモジュールが返す日本語エラー配列をそのまま修正フィードバックとして LLM へ渡す。
@@ -156,6 +156,53 @@ function humanToneErrors(parent) {
   return errors;
 }
 
+const STATEMENT_QUESTION_END_REGEX = /(?:ですか|でしょうか|ますか|ませんか|でしたか|ましたか)$/;
+const QUESTION_SOLICIT_REGEX =
+  /(?:教えてください|教えてほしい|教えてもらえ|聞かせてください|コメントで教えて|リプで教えて|返信で教えて)/;
+
+function closingToneErrors(parent, { slot, closingTone = "question" } = {}) {
+  const errors = [];
+  const questionCount = (parent.match(/[？?]/g) || []).length;
+
+  if (closingTone === "statement") {
+    if (questionCount > 0) {
+      errors.push(
+        `${slot} スロット（非問いかけモード）では疑問符（？・?）を使わず、言い切りや共感の「です・ます」調で締めてください`
+      );
+    }
+    if (QUESTION_SOLICIT_REGEX.test(parent)) {
+      errors.push(
+        `${slot} スロット（非問いかけモード）では「教えてください」「聞かせてください」等の質問誘導表現を使わないでください`
+      );
+    }
+    const chunks = String(parent)
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .flatMap((line) => line.split(/(?<=[。！!？?])/))
+      .map((chunk) => chunk.replace(/[。！!\s]+$/, "").trim())
+      .filter(Boolean);
+    if (chunks.some((chunk) => STATEMENT_QUESTION_END_REGEX.test(chunk))) {
+      errors.push(
+        `${slot} スロット（非問いかけモード）では「〜ですか」「〜でしょうか」「〜ませんか」等の問いかけ表現を使わないでください`
+      );
+    }
+    return errors;
+  }
+
+  if (!/[？?]\s*$/.test(parent)) {
+    errors.push(
+      slot === "value"
+        ? "value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください"
+        : "engagement スロットは末尾を問いかけ（？または?）で締めてください"
+    );
+  }
+  if (questionCount >= 2) {
+    errors.push(`${slot} スロットの疑問符（？または?）は末尾の1回だけにしてください`);
+  }
+  return errors;
+}
+
 function engagementDraftErrors(parent) {
   const errors = [];
   // 短すぎる1行投稿は会話が生まれにくいため、70字以上＋空行区切りを強制する
@@ -164,13 +211,6 @@ function engagementDraftErrors(parent) {
   }
   if (!/\n\s*\n/.test(parent)) {
     errors.push("engagement スロットは段落の間に空行を1つ入れてください");
-  }
-  if (!/[？?]\s*$/.test(parent)) {
-    errors.push("engagement スロットは末尾を問いかけ（？または?）で締めてください");
-  }
-  const questionCount = (parent.match(/[？?]/g) || []).length;
-  if (questionCount >= 2) {
-    errors.push("engagement スロットの疑問符（？または?）は末尾の1回だけにしてください");
   }
   for (const line of parent.split(/\r?\n/)) {
     const length = line.trim().length;
@@ -198,6 +238,7 @@ export function validatePostDraft({
   parentText = "",
   replyText = "",
   topicTag = "",
+  closingTone = "question",
   now = new Date(),
   recentPosts = [],
   nicheConfig = {},
@@ -291,15 +332,11 @@ export function validatePostDraft({
     }
     if (slot === "engagement") {
       errors.push(...engagementDraftErrors(parent));
+      errors.push(...closingToneErrors(parent, { slot, closingTone }));
       errors.push(...humanToneErrors(parent));
     }
     if (slot === "value") {
-      if (!/[？?]\s*$/.test(parent)) {
-        errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
-      }
-      if ((parent.match(/[？?]/g) || []).length >= 2) {
-        errors.push("value スロットの疑問符（？または?）は末尾の1回だけにしてください");
-      }
+      errors.push(...closingToneErrors(parent, { slot, closingTone }));
       errors.push(...humanToneErrors(parent));
     }
   }

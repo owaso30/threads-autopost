@@ -77,14 +77,16 @@ function createMockOpenAIClient() {
       completions: {
         create: async ({ messages }) => {
           const userPrompt = messages?.[1]?.content || "";
-          if (userPrompt.includes("（engagement）")) {
+          const isStatement = userPrompt.includes("非問いかけモード");
+          if (userPrompt.includes("（engagement")) {
             return {
               choices: [
                 {
                   message: {
                     content: JSON.stringify({
-                      parentText:
-                        "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\nみなさんが『安さより定番に戻した』日用品は何ですか？",
+                      parentText: isStatement
+                        ? "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\n少し高くても、使い切れるもののほうが満足度は高いです。"
+                        : "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\nみなさんが『安さより定番に戻した』日用品は何ですか？",
                       topicTag: "節約",
                     }),
                   },
@@ -92,14 +94,15 @@ function createMockOpenAIClient() {
               ],
             };
           }
-          if (userPrompt.includes("（value）")) {
+          if (userPrompt.includes("（value")) {
             return {
               choices: [
                 {
                   message: {
                     content: JSON.stringify({
-                      parentText:
-                        "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\nみなさんは星の数と低評価の中身、どちらを先に見ていますか？",
+                      parentText: isStatement
+                        ? "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\n星の数だけでなく低評価の理由まで見ておくと安心です。"
+                        : "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\nみなさんは星の数と低評価の中身、どちらを先に見ていますか？",
                       topicTag: "お得情報",
                     }),
                   },
@@ -328,6 +331,8 @@ export async function runPostPipeline({
     recentPosts: ownPosts,
     now,
     openaiClient,
+    ...(deps.closingTone ? { closingTone: deps.closingTone } : {}),
+    ...(deps.randomFn ? { randomFn: deps.randomFn } : {}),
   });
 
   let cardFiles = [];
@@ -364,6 +369,7 @@ export async function runPostPipeline({
         slot: targetSlot,
         switchedFrom: decision.action === "switch" ? resolvedSlot : null,
         angle: draft.angle,
+        closingTone: draft.closingTone ?? null,
         topicTag: draft.topicTag,
         parentText: draft.parentText,
         replyText: draft.replyText,
