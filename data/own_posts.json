@@ -19,7 +19,7 @@
       "score": null,
       "postedAt": "2026-12-13T03:57:46.903Z",
       "metrics": {
-        "views": 15,
+        "views": 16,
         "likes": 1,
         "replies": 0,
         "reposts": 0,
@@ -27,10 +27,10 @@
         "shares": 0,
         "organicReplies": 0,
         "engagementScore": 1,
-        "engagementRate": 0.0667
+        "engagementRate": 0.0625
       },
-      "verdict": "pending",
-      "metricsAt": "2026-12-13T09:19:47.606Z"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-13T22:00:29.027Z"
     },
     {
       "id": "17983837631917470",
@@ -50,7 +50,7 @@
       "score": null,
       "postedAt": "2026-12-13T00:14:22.426Z",
       "metrics": {
-        "views": 46,
+        "views": 53,
         "likes": 1,
         "replies": 4,
         "reposts": 0,
@@ -58,10 +58,10 @@
         "shares": 0,
         "organicReplies": 4,
         "engagementScore": 21,
-        "engagementRate": 0.4565
+        "engagementRate": 0.3962
       },
-      "verdict": "pending",
-      "metricsAt": "2026-12-13T09:19:47.606Z"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-13T22:00:29.027Z"
     },
     {
       "id": "18086189585370180",
@@ -93,8 +93,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-13T09:19:47.606Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-13T22:00:29.027Z"
     },
     {
       "id": "18027369779933245",
@@ -126,7 +126,7 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral"
+      "verdict": "lose"
     }
   ]
 }
