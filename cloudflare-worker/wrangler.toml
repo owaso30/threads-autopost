@@ -1,0 +1,17 @@
+name = "threads-autopost-cron"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "owaso30"
+GITHUB_REPO = "threads-autopost"
+GITHUB_WORKFLOW_ID = "threads-bot.yml"
+GITHUB_REF = "main"
+
+[triggers]
+crons = [
+  "0 22 * * *",   # 07:00 JST: learn
+  "30 22 * * *",  # 07:30 JST: post (auto -> engagement)
+  "15 3 * * *",   # 12:15 JST: post (auto -> value)
+  "15 11 * * *",  # 20:15 JST: post (auto -> affiliate)
+]
