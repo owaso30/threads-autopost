@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18110148962642189",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "節約",
+      "parentText": "ラベルレスの軽さ\n\n分別の手間まで減るので、\nケース買いは単価だけでなく\n捨てやすさも一緒に比べたくなります。\n\n1本あたりの値段と送料込みで\n見ると、意外と差が出ますよね。\n\n見る順番、価格と分別どちらですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-13T03:57:46.903Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17983837631917470",
       "replyIds": [],
       "slot": "engagement",
