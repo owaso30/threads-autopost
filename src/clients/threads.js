@@ -1,4 +1,18 @@
-import { THREADS_API } from "./config.js";
+/**
+ * @fileoverview Threads Graph API v1.0 クライアント。投稿公開・カルーセル制御・遅延リプライ・インサイト取得を担当する。
+ *
+ * 責務:
+ * - コンテナ作成 → ステータス完了ポーリング（`waitForContainerFinished`） → `threads_publish` の2段階公開
+ * - カルーセル投稿時の公開画像 URL 事前疎通確認（HEAD / Range GET）と安全フォールバック（>=2枚: CAROUSEL / 1枚: IMAGE / 0枚: TEXT）
+ * - アフィリエイト自己リプライの遅延送信（`REPLY_DELAY_SEC`）
+ * - メディア別 / アカウント日次インサイトの取得
+ *
+ * 注意点:
+ * - `accessToken` は URL クエリやエラーメッセージへ漏洩させない（エラー文は `sanitizeErrorMessage` で整形）。
+ * - メディアインサイトに旧 `clicks` 指標は存在しないため要求しない。アカウントインサイトではスコープ非対応時に `clicks` を外して自動リトライする。
+ */
+
+import { THREADS_API } from "../core/config.js";
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -17,7 +31,12 @@ function sanitizeErrorMessage(data, status) {
 }
 
 /**
- * Perform a GET request against Threads Graph API v1.0 without exposing tokens.
+ * Threads Graph API v1.0 へ GET リクエストを送信する。
+ *
+ * @param {string} path - エンドポイント相対パス
+ * @param {Object} [params={}] - クエリパラメータ
+ * @param {Object} [opts={}] - 認証オーバーライド・fetchFn DI
+ * @returns {Promise<{ ok: boolean, status: number, data: Object }>}
  */
 export async function threadsGet(path, params = {}, opts = {}) {
   const { fetchFn = fetch } = opts;
@@ -37,7 +56,12 @@ export async function threadsGet(path, params = {}, opts = {}) {
 }
 
 /**
- * Perform a POST request against Threads Graph API v1.0 without exposing tokens.
+ * Threads Graph API v1.0 へ POST リクエスト（`application/x-www-form-urlencoded`）を送信する。
+ *
+ * @param {string} path - エンドポイント相対パス
+ * @param {Object} [params={}] - フォームパラメータ
+ * @param {Object} [opts={}] - 認証オーバーライド・fetchFn DI
+ * @returns {Promise<{ ok: boolean, status: number, data: Object }>}
  */
 export async function threadsPost(path, params = {}, opts = {}) {
   const { fetchFn = fetch } = opts;
@@ -61,7 +85,11 @@ export async function threadsPost(path, params = {}, opts = {}) {
 }
 
 /**
- * Verify that an image URL is publicly reachable and returns an image/* content-type.
+ * 画像 URL が外部から HTTPS で到達可能であり、`image/*` の Content-Type を返すかを検証する。
+ *
+ * @param {string} url - 検証対象 URL
+ * @param {Object} [opts={}] - fetchFn DI オプション
+ * @returns {Promise<boolean>} 公開画像として利用可能なら `true`
  */
 export async function verifyPublicImageUrl(url, opts = {}) {
   const { fetchFn = fetch } = opts;
@@ -69,6 +97,7 @@ export async function verifyPublicImageUrl(url, opts = {}) {
 
   try {
     let res = await fetchFn(url, { method: "HEAD" });
+    // HEAD を拒否する CDN/サーバー向けに 1 バイトの Range GET へフォールバック
     if (res.status === 405) {
       res = await fetchFn(url, {
         method: "GET",
@@ -84,7 +113,12 @@ export async function verifyPublicImageUrl(url, opts = {}) {
 }
 
 /**
- * Poll container status until FINISHED, or throw on ERROR/EXPIRED/timeout.
+ * メディアコンテナの処理ステータスが `FINISHED` になるまでポーリング待機する。
+ * `ERROR` / `EXPIRED` またはタイムアウト時は例外を送出する。
+ *
+ * @param {string} containerId - Threads コンテナ ID
+ * @param {Object} [opts={}] - ポーリング設定・DI オプション
+ * @returns {Promise<Object>} 完了時のステータスデータ
  */
 export async function waitForContainerFinished(
   containerId,
@@ -122,7 +156,11 @@ export async function waitForContainerFinished(
 }
 
 /**
- * Publish a single IMAGE or TEXT post (with automatic TEXT fallback if IMAGE fails).
+ * 単一画像（`IMAGE`）またはテキストのみ（`TEXT`）の投稿を公開する。
+ * 画像コンテナ作成に失敗した場合は自動的に `TEXT` 投稿へフォールバックする。
+ *
+ * @param {Object} [params={}] - 投稿内容と DI オプション
+ * @returns {Promise<{ id: string, mediaTypeUsed: string, publishedImageCount: number }>}
  */
 export async function publishSinglePost({
   text,
@@ -144,6 +182,7 @@ export async function publishSinglePost({
   }
 
   let created = await threadsPost(`${userId}/threads`, payload, opts);
+  // 画像取得失敗等による投稿不能を避けるため、IMAGE 作成失敗時は TEXT のみで再試行する
   if ((!created.ok || !created.data?.id) && payload.media_type === "IMAGE") {
     delete payload.image_url;
     payload.media_type = "TEXT";
@@ -177,7 +216,11 @@ export async function publishSinglePost({
 }
 
 /**
- * Publish a CAROUSEL post with URL verification and safe 1-image/TEXT fallbacks.
+ * 画像付き投稿を公開する（2枚以上有効なら `CAROUSEL`、1枚なら `IMAGE`、0枚なら `TEXT` へ自動フォールバック）。
+ * v2 仕様では表紙 1 枚カード生成のため実質的に `IMAGE` フォールバック経路が主系となる。
+ *
+ * @param {Object} [params={}] - 投稿テキスト・トピックタグ・画像 URL 配列
+ * @returns {Promise<{ id: string, mediaTypeUsed: string, publishedImageCount: number }>}
  */
 export async function publishCarouselPost({
   text,
@@ -210,7 +253,7 @@ export async function publishCarouselPost({
       await waitForContainerFinished(childRes.data.id, opts);
       childIds.push(childRes.data.id);
     } catch {
-      // Exclude failed carousel item and continue
+      // 処理失敗したカルーセル要素は除外し、残りの有効画像で続行する
     }
   }
 
@@ -255,6 +298,7 @@ export async function publishCarouselPost({
     };
   }
 
+  // Threads API の CAROUSEL は子要素2件以上が必須のため、1枚のみ有効な場合は IMAGE 投稿へ切り替える
   if (childIds.length === 1 && validUrls[0]) {
     return publishSinglePost({ text, topicTag, imageUrl: validUrls[0], ...opts });
   }
@@ -263,7 +307,10 @@ export async function publishCarouselPost({
 }
 
 /**
- * Publish a TEXT reply to an existing post after optional delay.
+ * 既存投稿へのテキストリプライを指定秒数待機後に送信する。
+ *
+ * @param {Object} [params={}] - `text` / `replyToId` / `delaySec`
+ * @returns {Promise<{ id: string, mediaTypeUsed: string, publishedImageCount: number }>}
  */
 export async function publishReply({
   text,
@@ -272,6 +319,7 @@ export async function publishReply({
   ...opts
 } = {}) {
   const { sleepFn = defaultSleep } = opts;
+  // 親投稿公開直後のタイムライン反映・初速阻害を避けるため遅延を挟む
   if (delaySec > 0) {
     await sleepFn(delaySec * 1000);
   }
@@ -279,7 +327,11 @@ export async function publishReply({
 }
 
 /**
- * Fetch media insights metrics (without legacy clicks: 0).
+ * 投稿単位のインサイト指標（`views, likes, replies, reposts, quotes, shares`）を取得する。
+ *
+ * @param {string} mediaId - Threads メディア ID
+ * @param {Object} [opts={}] - DI オプション
+ * @returns {Promise<{ views: number, likes: number, replies: number, reposts: number, quotes: number, shares: number }>}
  */
 export async function fetchMediaInsights(mediaId, opts = {}) {
   const { ok, status, data } = await threadsGet(
@@ -302,7 +354,10 @@ export async function fetchMediaInsights(mediaId, opts = {}) {
 }
 
 /**
- * Fetch account-level insights, retrying without clicks if unsupported by scope.
+ * アカウント全体のインサイトを取得する。`clicks` が権限/仕様で拒否された場合は除外して再試行する。
+ *
+ * @param {Object} [params={}] - `since` / `until` Unix タイムスタンプおよび DI オプション
+ * @returns {Promise<Object<string, number>>} 指標名ごとの数値マップ
  */
 export async function fetchAccountInsights({ since, until, ...opts } = {}) {
   const { userId } = resolveCredentials(opts);

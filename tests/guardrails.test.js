@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadNicheConfig } from "../src/config.js";
-import { sanitizeHashtags, validatePostDraft } from "../src/guardrails.js";
+import { loadNicheConfig } from "../src/core/config.js";
+import { sanitizeHashtags, validatePostDraft } from "../src/content/guardrails.js";
 
 describe("guardrails", async () => {
   const nicheConfig = await loadNicheConfig();

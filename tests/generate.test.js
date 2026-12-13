@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadNicheConfig } from "../src/config.js";
+import { loadNicheConfig } from "../src/core/config.js";
 import {
   buildAffiliateReply,
   buildAffiliateSlides,
@@ -9,11 +9,10 @@ import {
   finalizeAffiliateParent,
   findUnsupportedNumbers,
   generatePostDraft,
-  parseCapacity,
   parsePackQuantity,
   selectAffiliateAngle,
   shortProductLabel,
-} from "../src/generate.js";
+} from "../src/content/generate.js";
 
 function createMockOpenAI(responses) {
   let index = 0;
@@ -285,12 +284,6 @@ describe("generatePostDraft", async () => {
     assert.deepEqual(parsePackQuantity("炭酸水 500ml×24本"), { count: 24, unit: "本" });
     assert.deepEqual(parsePackQuantity("洗剤 ３個セット"), { count: 3, unit: "個" });
     assert.equal(parsePackQuantity("洗剤 詰め替え 1080ml"), null);
-    assert.deepEqual(parseCapacity("洗剤 詰め替え 1080ml"), { amount: "1080", unit: "ml", label: "1080ml" });
-    assert.deepEqual(parseCapacity("炭酸水 500ml×24本"), { amount: "500", unit: "ml", label: "500ml" });
-    assert.deepEqual(parseCapacity("水 ５００ｍｌ"), { amount: "500", unit: "ml", label: "500ml" });
-    assert.deepEqual(parseCapacity("お茶 1.5L"), { amount: "1.5", unit: "L", label: "1.5L" });
-    assert.deepEqual(parseCapacity("洗剤", "内容量 2kg"), { amount: "2", unit: "kg", label: "2kg" });
-    assert.equal(parseCapacity("タオル"), null);
 
     const item = { itemName: "洗剤 4個セット 1080ml", itemPrice: 3280, effectivePrice: 2624, pointRate: 20, reviewAverage: 4.65, reviewCount: 1420 };
     const now = new Date("2026-12-12T12:00:00+09:00");

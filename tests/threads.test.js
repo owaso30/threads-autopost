@@ -6,7 +6,7 @@ import {
   publishCarouselPost,
   publishReply,
   waitForContainerFinished,
-} from "../src/threads.js";
+} from "../src/clients/threads.js";
 
 const creds = { accessToken: "secret-token", userId: "user-1" };
 const noSleep = async () => {};

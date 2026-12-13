@@ -1,15 +1,32 @@
+/**
+ * @fileoverview JST 時間帯に基づく投稿スロット解決および 70:30 比率・頻度ゲート制御モジュール。
+ *
+ * 責務:
+ * - 指定スロットまたは JST 現在時刻（朝 06-10: `engagement`, 昼 11-16: `value`, 夜 17-23: `affiliate`）からのスロット解決
+ * - 日次上限（3件/日）、同一スロット重複防止、最低投稿間隔（2.5時間）の強制
+ * - 非イベント日における直近 7 日アフィリエイト比率（>=35%）または前日アフィリ実績に基づく `affiliate -> value` 自動切替
+ *
+ * 注意点:
+ * - Cron 遅延が発生しても `slot=auto` によって実実行時刻の JST 時間帯へ解決され、
+ *   既投稿スロットは `decidePostAction` がスキップするため二重投稿は発生しない。
+ */
+
 import {
   AFFILIATE_RATIO_CAP,
   MAX_DAILY_POSTS,
   MIN_POST_INTERVAL_HOURS,
-} from "./config.js";
-import { getJstParts, hoursBetween, jstDateKey } from "./time.js";
+} from "../core/config.js";
+import { getJstParts, hoursBetween, jstDateKey } from "../core/time.js";
 
+/** 有効な 3 スロット名 */
 export const VALID_SLOTS = ["engagement", "value", "affiliate"];
 
 /**
- * Resolve slot from explicit request or current JST hour.
- * Returns null during late night (00:00-05:59 JST) when no slot is requested.
+ * 明示指定または JST 現在時刻から対象投稿スロットを解決する。
+ * スロット未指定かつ深夜帯（00:00〜05:59 JST）の場合は `null` を返す。
+ *
+ * @param {Object} [params={}] - `{ requestedSlot, now }`
+ * @returns {string|null} `"engagement" | "value" | "affiliate" | null`
  */
 export function resolveSlot({ requestedSlot, now = new Date() } = {}) {
   if (requestedSlot) {
@@ -31,7 +48,15 @@ function isAffiliatePost(post) {
 }
 
 /**
- * Decide whether to post, switch affiliate->value (70:30 ratio control), or skip.
+ * 過去投稿実績・イベント状態・`force` フラグをもとに、今回の実行アクション（`post` / `switch` / `skip`）を決定する。
+ *
+ * @param {Object} [params={}] - `{ slot, ownPosts, eventInfo, now, force }`
+ * @returns {{
+ *   action: "post"|"switch"|"skip",
+ *   targetSlot: string|null,
+ *   reason: string,
+ *   stats: { todayCount: number, affiliateRatio7d: number, prevDayHadAffiliate: boolean }
+ * }}
  */
 export function decidePostAction({
   slot,
@@ -123,6 +148,7 @@ export function decidePostAction({
     }
   }
 
+  // 非アフィリ70:アフィリ30 の健全性を維持するため、セール/イベント日以外は連続アフィリと35%超を自動抑制する
   if (slot === "affiliate" && !eventInfo?.isEventDay) {
     if (affiliateRatio7d >= AFFILIATE_RATIO_CAP || prevDayHadAffiliate) {
       if (todayPosts.some((p) => p.slot === "value")) {

@@ -1,8 +1,26 @@
-import OpenAI from "openai";
-import { OPENAI_MODEL } from "./config.js";
-import { sanitizeHashtags, validatePostDraft } from "./guardrails.js";
-import { formatJstDateLabel, getJstParts } from "./time.js";
+/**
+ * @fileoverview OpenAI による 3 スロット投稿下書き生成・楽天データ根拠チェック・表紙スライド組立モジュール。
+ *
+ * 責務:
+ * - スロット別（`engagement` / `value` / `affiliate`）のプロンプト構築と JSON モード生成
+ * - アフィリエイト投稿における切り口（`AFFILIATE_ANGLES`）の自動ローテーション
+ * - 親投稿末尾への `#PR` 配置、および自己リプライの楽天アフィリエイト URL・免責文の決定論的組立
+ * - 楽天実データ由来のファクト抽出（`buildItemFacts` / `parsePackQuantity` / `shortProductLabel` / `buildCoverFacts`）
+ * - 生成テキスト・カード文言が商品データにない捏造数値を含まないかの検証（`findUnsupportedNumbers`）
+ * - `guardrails.js` 検証失敗時のフィードバック付き自動リトライ（`engagement` 最大5回、その他最大3回）
+ *
+ * 注意点:
+ * - `engagement` と `value` は文章のみ投稿であり、`buildCarouselSlides` は空配列を返す。
+ * - `affiliate` は「表紙 1 枚完結カード」用の単一 `cover` スライドのみを構築する。
+ * - オフラインテスト用に `openaiClient` を DI 可能にしている。
+ */
 
+import OpenAI from "openai";
+import { OPENAI_MODEL } from "../core/config.js";
+import { formatJstDateLabel, getJstParts } from "../core/time.js";
+import { sanitizeHashtags, validatePostDraft } from "./guardrails.js";
+
+/** アフィリエイト投稿でローテーションする 4 つの訴求切り口 */
 export const AFFILIATE_ANGLES = [
   "deal_math",
   "failure_avoid",
@@ -18,11 +36,15 @@ const ANGLE_DESCRIPTIONS = {
 };
 
 export const PR_DISCLOSURE = "#PR";
+// LLM が冒頭に置きがちな PR 表記の揺れ（【PR】/[PR]/#PR/PR| 等）を除去対象として検出する
 const LEADING_PR_REGEX = /^\s*(?:【\s*PR\s*】|\[\s*PR\s*\]|#PR\b|PR(?![A-Za-z])\s*[|｜:：]?)\s*/i;
 const BANNED_COVER_WORDS = /(保存版|必見|徹底解説)/g;
 
 /**
- * Rotate affiliate angle based on recent affiliate posts.
+ * 直近のアフィリエイト投稿履歴を参照し、次の切り口を順番にローテーション選択する。
+ *
+ * @param {Array<Object>} [recentPosts=[]] - 新しい順に並んだ過去投稿リスト
+ * @returns {string} `AFFILIATE_ANGLES` のいずれか
  */
 export function selectAffiliateAngle(recentPosts = []) {
   const lastAff = (recentPosts || []).find(
@@ -169,7 +191,10 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
 }
 
 /**
- * Remove a leading 【PR】/#PR and append a single "#PR" disclosure at the end of the parent post.
+ * 親投稿から冒頭 PR 表記・重複 `#PR` を取り除き、本文末尾に単一の `#PR` を配置する。
+ *
+ * @param {string} [text=""] - LLM 生成済みの親投稿テキスト
+ * @returns {string} 末尾に `#PR` が配置された親投稿テキスト
  */
 export function finalizeAffiliateParent(text = "") {
   const body = String(text)
@@ -182,7 +207,11 @@ export function finalizeAffiliateParent(text = "") {
 }
 
 /**
- * Build the self-reply that carries the Rakuten affiliate link with an explicit PR label.
+ * 楽天アフィリエイト URL と PR 明記・免責注記を結合した自己リプライ本文を組み立てる。
+ *
+ * @param {string} replyPitch - LLM 生成の一言紹介文
+ * @param {string} affiliateUrl - 正規楽天アフィリエイト URL
+ * @returns {string} リプライ本文
  */
 export function buildAffiliateReply(replyPitch, affiliateUrl) {
   const pitch = sanitizeHashtags(replyPitch || "").replace(/#PR\b/gi, "").trim();
@@ -210,7 +239,10 @@ function formatRating(avg) {
 }
 
 /**
- * Parse a pack quantity such as "4個セット" / "24本入" / "×3袋" from the item name.
+ * 商品名から入数・セット数（例: `"4個セット"` / `"24本入"` / `"×3袋"`）を抽出する。
+ *
+ * @param {string} [itemName=""] - 楽天市場の商品名
+ * @returns {{ count: number, unit: string }|null} 抽出できた場合は `{ count, unit }`、それ以外は `null`
  */
 export function parsePackQuantity(itemName = "") {
   const text = String(itemName).replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0));
@@ -224,7 +256,8 @@ export function parsePackQuantity(itemName = "") {
     const m = re.exec(text);
     if (m) {
       const count = Number(m[1]);
-      const unit = m[2] === "セット" ? "セット" : m[2];
+      const unit = m[2];
+      // 1個や極端な数値（型番等）を誤って単価計算に使わないよう 2..200 に限定
       if (count >= 2 && count <= 200) return { count, unit };
     }
   }
@@ -232,30 +265,21 @@ export function parsePackQuantity(itemName = "") {
 }
 
 /**
- * Parse an explicit volume or weight such as "1080ml" / "1.5L" / "500g".
- * Uses the item name first, then the caption. Returns null when neither has a unit.
- */
-export function parseCapacity(itemName = "", itemCaption = "") {
-  const match = (source) => {
-    const text = String(source)
-      .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
-      .replace(/[ｍＭ]/g, "m")
-      .replace(/[ｌＬ]/g, "l")
-      .replace(/[ｇＧ]/g, "g")
-      .replace(/[ｋＫ]/g, "k")
-      .replace(/[ｃＣ]/g, "c");
-    const found = /(\d+(?:\.\d+)?)\s*(ml|kg|cc|g|l)(?![a-z])/i.exec(text);
-    if (!found) return null;
-    const amount = found[1];
-    const raw = found[2].toLowerCase();
-    const unit = raw === "l" ? "L" : raw;
-    return { amount, unit, label: `${amount}${unit}` };
-  };
-  return match(itemName) || match(itemCaption);
-}
-
-/**
- * Deterministic price facts derived only from Rakuten item data.
+ * 楽天商品データのみから決定論的な価格・還元・単価・評価ファクトを算出する。
+ *
+ * @param {Object} [item={}] - 正規化済み楽天商品オブジェクト
+ * @returns {{
+ *   price: number,
+ *   effective: number,
+ *   rate: number,
+ *   points: number,
+ *   pack: { count: number, unit: string }|null,
+ *   unitPrice: number|null,
+ *   reviewCount: number,
+ *   rating: string,
+ *   freeShipping: boolean,
+ *   hasDiscount: boolean
+ * }}
  */
 export function buildItemFacts(item = {}) {
   const price = Math.round(Number(item.itemPrice) || 0);
@@ -263,6 +287,7 @@ export function buildItemFacts(item = {}) {
   const effective = effectiveRaw > 0 && effectiveRaw <= price ? effectiveRaw : price;
   const rate = Math.max(1, Number(item.pointRate ?? 1) || 1);
   const points = Math.max(0, price - effective);
+  // ポイント1倍（通常ポイント1%）では「実質値引き」と謳わないよう2倍以上のみ割引扱いとする
   const hasDiscount = points > 0 && rate >= 2;
   const pack = parsePackQuantity(item.itemName);
   const unitPrice = pack ? Math.round((hasDiscount ? effective : price) / pack.count) : null;
@@ -282,7 +307,12 @@ export function buildItemFacts(item = {}) {
 }
 
 /**
- * Numbers in generated text must come from item data, its name, the date or the event summary.
+ * 生成テキストやカードコピーに含まれる数値が、商品実データ・商品名・日付・イベント概要の
+ * いずれかを根拠としているかを検証し、根拠のない数値トークン配列を返す。
+ *
+ * @param {string} [text=""] - 検証対象テキスト
+ * @param {Object} [context={}] - `{ item, eventInfo, now }`
+ * @returns {Array<string>} 根拠不明な数値トークンの重複なし配列
  */
 export function findUnsupportedNumbers(text = "", { item = {}, eventInfo = {}, now = new Date() } = {}) {
   const f = buildItemFacts(item || {});
@@ -308,17 +338,9 @@ export function findUnsupportedNumbers(text = "", { item = {}, eventInfo = {}, n
       .filter((v) => v !== null && v !== undefined && v !== "")
       .map((v) => String(v).replace(/,/g, ""))
   );
+  // URL パス内の数字（アフィリエイトID等）は誤検知しないよう除外して検査する
   const stripped = String(text).replace(/https?:\/\/\S+/g, "");
   return [...new Set(numberTokens(stripped).filter((n) => !allowed.has(n) && !allowed.has(String(Number(n)))))];
-}
-
-export function cleanProductName(itemName = "") {
-  return String(itemName)
-    .replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|＼[^／]*／|＜[^＞]*＞|<[^>]*>/g, " ")
-    .replace(/[★☆◆◇■□●○※!！]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 46);
 }
 
 const PROMO_NOISE_PHRASES = [
@@ -349,10 +371,14 @@ const NOISE_TOKEN_REGEX =
   /^(?:ゆうパケット|メール便|ネコポス|宅配便|即納|あす楽|翌日配送|半額|DEAL|買い回り|限定|特価|NHK|TV|公式|正規|正規品|対象|人気|おすすめ)$/i;
 
 /**
- * A short product label made of whole tokens from the item name.
- * Preserves text inside brackets, strips promo/shipping/media noise, and avoids cutting tokens mid-word.
+ * 楽天の長い商品名から宣伝文句・配送ノイズを除去し、単語途中で切れない短いラベルを生成する。
+ *
+ * @param {string} [itemName=""] - 元の商品名
+ * @param {number} [maxChars=14] - ラベル最大文字数目安
+ * @returns {string} 整形された短い商品名ラベル
  */
 export function shortProductLabel(itemName = "", maxChars = 14) {
+  // 括弧記号自体は区切りに展開するが、括弧内の固有名詞（商品名等）は保持する
   let cleaned = String(itemName)
     .replace(/[【】［］\[\]＼／＜＞<>「」『』()（）|｜・/]+/g, " ")
     .replace(/[★☆◆◇■□●○※!！]+/g, " ");
@@ -383,8 +409,12 @@ export function shortProductLabel(itemName = "", maxChars = 14) {
 }
 
 /**
- * Facts for the single affiliate card. The hero price and the point burst are separate,
- * so this list does not repeat them. Unit price appears only when a pack count is parsed.
+ * 表紙カード下部チラシバッジ用のファクト配列を組み立てる。
+ * 主価格（`hook`）およびポイント倍率（`burst`）とは重複させない。
+ *
+ * @param {Object} f - `buildItemFacts` の戻り値
+ * @param {string} [countText=""] - フォーマット済みレビュー件数文字列
+ * @returns {Array<{ label: string, value: string }>}
  */
 export function buildCoverFacts(f, countText = "") {
   const facts = [];
@@ -393,14 +423,17 @@ export function buildCoverFacts(f, countText = "") {
   if (countText) facts.push({ label: "レビュー", value: countText });
   if (f.rating) facts.push({ label: "評価", value: `★${f.rating}` });
   if (f.pack && f.unitPrice) {
-    const unit = f.pack.unit === "セット" ? "セット" : f.pack.unit;
-    facts.push({ label: `1${unit}あたり`, value: `約${yen(f.unitPrice)}` });
+    facts.push({ label: `1${f.pack.unit}あたり`, value: `約${yen(f.unitPrice)}` });
   }
   return facts;
 }
 
 /**
- * One affiliate card: short name, price, point rate, shipping, and reviews from item data.
+ * アフィリエイト投稿用の「表紙 1 枚完結」スライドデータを組み立てる。
+ * LLM 出力の文言に未根拠の数値が含まれる場合は決定論的フォールバックへ差し替える。
+ *
+ * @param {Object} [params={}] - `{ parsed, item, eventInfo, now }`
+ * @returns {Array<Object>} 長さ 1 の `cover` スライド配列
  */
 export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, now = new Date() } = {}) {
   const f = buildItemFacts(item);
@@ -414,6 +447,7 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   const kicker = cleanText(coverIn.kicker || "楽天でまとめ買いするなら", 14).replace(/\d+/g, "");
   const fromName = shortProductLabel(item.itemName);
   const leadBase = lead.replace(/[がでをに]$/u, "").trim();
+  // 「24本」「4個」のような数量だけの見出しになる場合は商品名ラベルを優先する
   const leadIsQuantityOnly = /^[\d.,]+\s*[個本袋枚ロールパック箱缶足組セット円倍]+$/.test(leadBase);
   const name =
     fromName && ([...fromName].length > 4 || !leadBase || leadIsQuantityOnly)
@@ -423,7 +457,7 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
   const burst = f.rate >= 2 ? { top: "ポイント", main: `${f.rate}倍` } : null;
 
-  const rawBadge = cleanText(parsed.deal_badge || parsed.why_deal || "", 18).replace(/\n/g, "");
+  const rawBadge = cleanText(parsed.deal_badge || "", 18).replace(/\n/g, "");
   const fallbackBadge = f.hasDiscount
     ? `ポイント${f.rate}倍でお得`
     : f.pack && f.unitPrice
@@ -484,17 +518,31 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
 }
 
 /**
- * Carousel slides are built only for affiliate posts; engagement and value posts are text-only.
+ * スロットに応じたスライド配列を返す。
+ * `affiliate`（商品あり）のみ表紙 1 枚を生成し、`engagement` / `value` は文章のみのため空配列を返す。
+ *
+ * @param {Object} [params={}] - `{ slot, parsed, item, eventInfo, now }`
+ * @returns {Array<Object>} スライド配列
  */
 export function buildCarouselSlides({ slot, parsed = {}, item = null, eventInfo = {}, now = new Date() } = {}) {
   if (slot === "affiliate" && item) return buildAffiliateSlides({ parsed, item, eventInfo, now });
   return [];
 }
 
-
 /**
- * Generate a validated post draft for engagement, value, or affiliate slot.
- * Supports dependency-injected openaiClient for offline testing.
+ * 指定スロットの投稿下書きを生成し、ガードレール検証を通過するまでフィードバック付きで自動リトライする。
+ * オフラインテスト向けに `openaiClient` の差し替え注入に対応する。
+ *
+ * @param {Object} [params={}] - スロット・ジャンル設定・イベント情報・対象商品・履歴・OpenAI クライアント
+ * @returns {Promise<{
+ *   slot: string,
+ *   angle: string|null,
+ *   parentText: string,
+ *   replyText: string,
+ *   topicTag: string,
+ *   slides: Array<Object>,
+ *   attempts: number
+ * }>}
  */
 export async function generatePostDraft({
   slot,
@@ -512,6 +560,7 @@ export async function generatePostDraft({
   let feedback = [];
   let lastErrors = [];
 
+  // engagement は文字数・空行・丁寧口調など制約が多いため試行回数を多めに確保する
   const maxAttempts = slot === "engagement" ? 5 : 3;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const userPrompt = buildUserPrompt({
@@ -559,7 +608,6 @@ export async function generatePostDraft({
       parentText,
       replyText,
       topicTag,
-      item,
       now,
       recentPosts,
       nicheConfig,
@@ -569,7 +617,6 @@ export async function generatePostDraft({
         ...(Array.isArray(parsed.merits) ? parsed.merits : []),
         ...(Array.isArray(parsed.fit_checks) ? parsed.fit_checks : []),
         parsed.deal_badge || "",
-        parsed.why_deal || "",
       ].join("\n");
       const unsupported = findUnsupportedNumbers(`${parentText}\n${replyText}\n${cardTexts}`, { item, eventInfo, now });
       if (unsupported.length > 0) {

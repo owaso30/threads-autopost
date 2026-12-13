@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadNicheConfig, loadSaleCalendar } from "../src/config.js";
-import { processPendingReplies, runPostPipeline } from "../src/post.js";
+import { loadNicheConfig, loadSaleCalendar } from "../src/core/config.js";
+import { processPendingReplies, runPostPipeline } from "../src/pipeline/post.js";
 
 describe("post pipeline & pending reply recovery", async () => {
   const nicheConfig = await loadNicheConfig();
@@ -122,11 +122,7 @@ describe("post pipeline & pending reply recovery", async () => {
   }
 
   it("publishes one text card and never a Rakuten image URL", async () => {
-    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture({
-      fetchImageDataUriFn: async () => {
-        throw new Error("product images must not be fetched");
-      },
-    });
+    const { capturedUrls, capturedSlides, capturedImage } = await runAffiliateCapture();
     assert.deepEqual(capturedSlides.map((s) => s.type), ["cover"]);
     assert.equal(capturedImage, undefined);
     assert.equal(capturedSlides[0].name, "高濃度 洗濯洗剤 詰め替え");

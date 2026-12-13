@@ -1,12 +1,26 @@
+/**
+ * @fileoverview 生成された投稿下書きに対する決定論的品質ゲート（ガードレール）モジュール。
+ *
+ * 責務:
+ * - ハッシュタグスパムの自動除去（`#PR` のみ残存）
+ * - 文字数上限（500字）、許可 `topicTag`、禁止/虚偽体験フレーズ、JST 曜日整合性、直近投稿との重複・2-gram 類似度検査
+ * - スロット別ルール検証:
+ *   - `affiliate`: 親投稿 URL 禁止・冒頭 PR 禁止・末尾 `#PR` 必須・数字必須・リプライの正規楽天 URL と PR 表示必須
+ *   - `engagement`: 70字以上・空行必須・1行60字未満・末尾1問のみ・3択以上で「どっち/どちら」禁止・丁寧な「です・ます」調
+ *   - `value`: URL/PR 禁止・末尾1問の問いかけ・丁寧な「です・ます」調・AI 説教調フレーズ禁止
+ *
+ * 注意点:
+ * - `generate.js` の自動リトライ機構はこのモジュールが返す日本語エラー配列をそのまま修正フィードバックとして LLM へ渡す。
+ */
+
 import {
   JACCARD_THRESHOLD,
   MAX_POST_LEN,
   PREFIX_MATCH_LEN,
   RECENT_SIMILARITY_LIMIT,
-} from "./config.js";
-import { getJstParts } from "./time.js";
+} from "../core/config.js";
+import { getJstParts, WEEKDAYS_JA } from "../core/time.js";
 
-const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const URL_REGEX = /https?:\/\/\S+/i;
 const RAKUTEN_AFFILIATE_URL_REGEX = /https?:\/\/(hb\.afl\.rakuten\.co\.jp|a\.r10\.to)\//i;
 const PR_REGEX = /(【PR】|#PR\b)/i;
@@ -14,7 +28,10 @@ const LEADING_PR_REGEX = /^\s*(?:【\s*PR\s*】|#PR\b|PR(?![A-Za-z]))/i;
 const WEEKDAY_MENTION_REGEX = /([月火水木金土日])曜(?:日)?/g;
 
 /**
- * Strip all hashtags except #PR while preserving line structure.
+ * `#PR` 以外のハッシュタグを本文から除去し、行構造を維持したまま整形する。
+ *
+ * @param {string} [text=""] - 整形対象テキスト
+ * @returns {string} サニタイズ済みテキスト
  */
 export function sanitizeHashtags(text = "") {
   return String(text)
@@ -51,8 +68,8 @@ function jaccardSimilarity(aSet, bSet) {
 function checkWeekdayConsistency(text, now) {
   const errors = [];
   const { weekday } = getJstParts(now);
-  const todayChar = WEEKDAYS[weekday];
-  const tomorrowChar = WEEKDAYS[(weekday + 1) % 7];
+  const todayChar = WEEKDAYS_JA[weekday];
+  const tomorrowChar = WEEKDAYS_JA[(weekday + 1) % 7];
 
   for (const match of text.matchAll(WEEKDAY_MENTION_REGEX)) {
     const [fullMatch, dayChar] = match;
@@ -141,6 +158,7 @@ function humanToneErrors(parent) {
 
 function engagementDraftErrors(parent) {
   const errors = [];
+  // 短すぎる1行投稿は会話が生まれにくいため、70字以上＋空行区切りを強制する
   if (parent.length < 70) {
     errors.push(`engagement スロットは70文字以上で書いてください (${parent.length}文字)`);
   }
@@ -170,7 +188,10 @@ function engagementDraftErrors(parent) {
 }
 
 /**
- * Deterministic quality gate for generated Threads posts across all 3 slots.
+ * 全 3 スロット共通およびスロット固有の決定論的品質ゲートを実行する。
+ *
+ * @param {Object} [params={}] - 検証対象の下書きデータ・直近投稿履歴・ジャンル設定
+ * @returns {{ ok: boolean, errors: Array<string> }} 検証結果と修正指摘一覧
  */
 export function validatePostDraft({
   slot,
@@ -217,6 +238,7 @@ export function validatePostDraft({
 
   errors.push(...checkWeekdayConsistency(combined, now));
 
+  // 直近投稿とのネタ被り・定型文ループを2-gram Jaccard類似度と先頭一致でブロックする
   const curNorm = normalizeForSimilarity(parent);
   const curBigrams = charBigrams(curNorm);
   for (const prev of (recentPosts || []).slice(0, RECENT_SIMILARITY_LIMIT)) {
@@ -241,6 +263,7 @@ export function validatePostDraft({
   }
 
   if (slot === "affiliate") {
+    // 親投稿のリーチ低下を防ぐため、URL は自己リプライへ分離し、親投稿末尾に #PR のみを置く
     if (URL_REGEX.test(parent)) {
       errors.push("アフィリエイト親投稿にURLを直貼りすることは禁止です");
     }

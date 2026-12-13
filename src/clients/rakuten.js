@@ -1,10 +1,25 @@
-import { RAKUTEN_REFERER } from "./config.js";
+/**
+ * @fileoverview 楽天市場商品検索 API（v2026 / v2022）クライアントおよび正規化・アフィリエイト URL 検証モジュール。
+ *
+ * 責務:
+ * - 楽天市場 API への検索リクエスト送信（`accessKey` 有無による新旧エンドポイント自動切替、HTTP 429 リトライ）
+ * - API レスポンスの v2 スコアリング・生成用スキーマへの正規化
+ * - 正規楽天アフィリエイト URL（`hb.afl.rakuten.co.jp` / `a.r10.to`）の厳格な検証
+ *
+ * 注意点:
+ * - 2026 年以降の楽天 API 新仕様（`openapi.rakuten.co.jp/.../20260401`）では `accessKey` と登録済み `Referer`/`Origin` が必須。
+ * - 非楽天リンクやアフィリエイト未発行の通常商品 URL は `affiliateUrl: null` とし、後段のフィルタで必ず除外する。
+ * - `imageUrl` は API レスポンス正規化項目として保持するが、v2 本番カード生成（`src/content/cards.js`）では文字完結デザインのため商品画像は埋め込まない。
+ */
+
+import { RAKUTEN_REFERER } from "../core/config.js";
 
 const LEGACY_ENDPOINT =
   "https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601";
 const NEW_ENDPOINT =
   "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260401";
 
+/** 正規の楽天アフィリエイト短縮・リダイレクトドメインのみ許可（通常商品URLや外部ECを遮断） */
 const RAKUTEN_AFFILIATE_URL_REGEX = /^https?:\/\/(hb\.afl\.rakuten\.co\.jp|a\.r10\.to)\//i;
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -23,7 +38,7 @@ function buildHeaders(referer) {
   try {
     origin = new URL(referer).origin;
   } catch {
-    // Fallback to default origin if referer is malformed
+    // Referer が不正な場合は既定の Origin へフォールバック
   }
   return {
     "User-Agent":
@@ -35,7 +50,10 @@ function buildHeaders(referer) {
 }
 
 /**
- * Validate that a URL is a genuine Rakuten affiliate link.
+ * URL が正規の楽天アフィリエイト URL（`hb.afl.rakuten.co.jp` または `a.r10.to`）であるかを検証する。
+ *
+ * @param {string} url - 検証対象の URL
+ * @returns {boolean} 正規楽天アフィリエイト URL なら `true`
  */
 export function isValidRakutenAffiliateUrl(url) {
   return typeof url === "string" && RAKUTEN_AFFILIATE_URL_REGEX.test(url.trim());
@@ -84,7 +102,10 @@ function extractImageUrl(item) {
 }
 
 /**
- * Normalize a raw Rakuten Ichiba API item into v2 scoring/generation schema.
+ * 楽天市場 API の生アイテムデータを v2 スコアリング・生成用スキーマへ正規化する。
+ *
+ * @param {Object} raw - API レスポンス要素（`formatVersion=2` またはネスト `Item` 形式）
+ * @returns {Object|null} 正規化済み商品オブジェクト。必須項目（商品名・正の価格）欠落時は `null`
  */
 export function normalizeRakutenItem(raw) {
   const item = raw?.Item || raw;
@@ -95,7 +116,9 @@ export function normalizeRakutenItem(raw) {
   if (!itemName || !Number.isFinite(itemPrice) || itemPrice <= 0) return null;
 
   const pointRate = Math.max(1, Number(item.pointRate ?? 1) || 1);
+  // 実質価格の過大評価を防ぐため、ポイント還元率は上限 50% に丸めて計算する
   const effectivePrice = Math.round(itemPrice * (1 - Math.min(pointRate, 50) / 100));
+  // postageFlag: 0=送料無料 / 1=送料別（未設定時は安全側で 1=送料別 扱い）
   const postageFlag =
     item.postageFlag === undefined || item.postageFlag === null
       ? 1
@@ -123,7 +146,21 @@ export function normalizeRakutenItem(raw) {
 }
 
 /**
- * Search Rakuten Ichiba items using v2026 (with accessKey) or legacy v2022 endpoint.
+ * 楽天市場商品検索 API を呼び出し、正規化済み商品配列を返す。
+ * `accessKey` が設定されている場合は v2026 新エンドポイント、未設定時は v2022 レガシーエンドポイントを使用する。
+ *
+ * @param {Object} [options={}] - 検索条件・DI オプション
+ * @param {string} [options.keyword] - 検索キーワード
+ * @param {number} [options.hits=30] - 取得件数
+ * @param {string} [options.sort="-reviewCount"] - ソート順
+ * @param {number} [options.minPrice] - 最低価格
+ * @param {number} [options.maxPrice] - 最高価格
+ * @param {number} [options.postageFlag] - 送料フラグ
+ * @param {number} [options.pointRateFlag] - ポイント変倍フラグ
+ * @param {number} [options.pointRate] - ポイント倍率
+ * @param {typeof fetch} [options.fetchFn=fetch] - テスト用 fetch DI
+ * @param {Function} [options.sleepFn] - テスト用 sleep DI
+ * @returns {Promise<Array<Object>>} 正規化済み商品オブジェクト配列
  */
 export async function searchRakutenItems(options = {}) {
   const {
@@ -164,6 +201,7 @@ export async function searchRakutenItems(options = {}) {
   const url = `${endpoint}?${params}`;
 
   let res = await fetchFn(url, { headers });
+  // 楽天 API の秒間レート制限（HTTP 429）時は 1.5 秒待機して1回だけリトライする
   if (res.status === 429) {
     await sleepFn(1500);
     res = await fetchFn(url, { headers });

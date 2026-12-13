@@ -1,20 +1,30 @@
+/**
+ * @fileoverview Threads Auto Post Bot (v2) の統合 CLI エントリポイント。
+ *
+ * 責務:
+ * - コマンドライン引数（`post` / `learn` / `insights` / `analyze` / `dry-run` および `--slot` / `--force` / `--dry-run` / `--mock` / `--out`）の解釈
+ * - 投稿パイプライン（`runPostPipeline`）および PDCA サイクル（`refreshPostInsights` / `refreshAccountInsights` / `analyzePlaybook`）の呼び出し
+ *
+ * 注意点:
+ * - `package.json` および `.github/workflows/threads-bot.yml` が `node src/cli.js` を直接参照するため、本ファイルの配置パスは維持する。
+ */
+
 import path from "node:path";
-import { analyzePlaybook } from "./analyze.js";
-import { loadNicheConfig } from "./config.js";
-import { refreshAccountInsights, refreshPostInsights } from "./insights.js";
-import { runPostPipeline } from "./post.js";
+import { loadNicheConfig } from "./core/config.js";
 import {
   loadAccountInsights,
   loadOwnPosts,
-  loadPlaybook,
   loadPendingReplies,
+  loadPlaybook,
   saveAccountInsights,
   saveOwnPosts,
   savePendingReplies,
   savePlaybook,
   saveWinners,
-} from "./store.js";
-import { processPendingReplies } from "./post.js";
+} from "./core/store.js";
+import { analyzePlaybook } from "./pdca/analyze.js";
+import { refreshAccountInsights, refreshPostInsights } from "./pdca/insights.js";
+import { processPendingReplies, runPostPipeline } from "./pipeline/post.js";
 
 function parseArgs(argv) {
   const args = argv.slice(2);
@@ -59,6 +69,7 @@ async function runInsights() {
     accountRes = await refreshAccountInsights({ accountInsights });
     await saveAccountInsights(accountRes.daily);
   } catch (err) {
+    // アカウント単位のインサイト権限がないトークンでも投稿別 PDCA を止めないため警告のみで続行する
     console.warn("Account Insights スキップ:", err?.message || err);
   }
 
@@ -110,6 +121,7 @@ async function runLearn({ dryRun }) {
 }
 
 async function runDryRun({ slot, mock, outDir }) {
+  // API キー未設定環境でもワンコマンドで動作確認できるよう自動的にモックへ切り替える
   const autoMock =
     mock || !process.env.OPENAI_API_KEY || !process.env.RAKUTEN_APPLICATION_ID;
   console.log(`[DRY-RUN] mode=${autoMock ? "mock" : "live-api"}`);

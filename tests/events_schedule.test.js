@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { loadSaleCalendar } from "../src/config.js";
-import { getActiveRakutenEvents } from "../src/events.js";
-import { decidePostAction, resolveSlot } from "../src/schedule.js";
+import { loadSaleCalendar } from "../src/core/config.js";
+import { getActiveRakutenEvents } from "../src/content/events.js";
+import { decidePostAction, resolveSlot } from "../src/pipeline/schedule.js";
 
 describe("events & schedule", async () => {
   const calendar = await loadSaleCalendar();
