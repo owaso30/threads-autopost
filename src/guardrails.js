@@ -83,6 +83,62 @@ function hasThreeOrMoreListedItems(text) {
     });
 }
 
+const CASUAL_QUESTION_REGEX =
+  /(?:してる|やってる|使ってる|買ってる|選んでる|迷ってる|見てる|残ってる|余ってる|止めてる|比べてない|思い込んでない|思ってない|どう|どっち|どれ|いい|かな|だっけ|っけ|なの|派)[？?]$/;
+const POLITE_QUESTION_END_REGEX = /(?:です|ます|ません|でしょう|ましょう|でした|ました)か[？?]\s*$/;
+const CASUAL_END_REGEX =
+  /(?:だよ|だね|だよね|かも|しないで|見ないで|決めないで|選ばないで|買わないで|(?<!ま)しよう|見よう|比べよう|選ぼう|やってみて|てみて|してる|やってる|使ってる|買ってる|選んでる|迷ってる|見てる|残ってる|余ってる|減ってる|増えてる)[。！!]?$/;
+const AI_PREACHY_PHRASES = [
+  "今日からは",
+  "今日からできる",
+  "が大切です",
+  "が重要です",
+  "失敗しないコツ",
+  "失敗しないために",
+  "損しないコツ",
+  "損しないために",
+  "見送りがち",
+  "買い直しが増える",
+  "決めないで",
+];
+
+function humanToneErrors(parent) {
+  const errors = [];
+  for (const phrase of AI_PREACHY_PHRASES) {
+    if (parent.includes(phrase)) {
+      errors.push(`AI的・説教調の表現（「${phrase}」）は使わず、生活者の感覚的な共感で書いてください`);
+    }
+  }
+
+  const chunks = String(parent)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .flatMap((line) => line.split(/(?<=[。！!？?])/))
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+
+  for (const chunk of chunks) {
+    if (/[？?]$/.test(chunk)) {
+      if (CASUAL_QUESTION_REGEX.test(chunk) || !POLITE_QUESTION_END_REGEX.test(chunk)) {
+        errors.push(`質問はタメ口ではなく丁寧な「です・ます」調（〜ですか？／〜ますか？／〜ませんか？／〜でしょうか？）にしてください（「${chunk}」）`);
+        break;
+      }
+    } else if (CASUAL_END_REGEX.test(chunk)) {
+      errors.push(`タメ口・勧誘調（「${chunk}」）は禁止です。体言止め以外は丁寧な「です・ます」調で書いてください`);
+      break;
+    }
+  }
+
+  if (/[？?]\s*$/.test(parent) && !POLITE_QUESTION_END_REGEX.test(parent)) {
+    const msg = "末尾の質問は「〜ですか？」「〜ますか？」「〜ませんか？」「〜でしょうか？」の丁寧な口調にしてください";
+    if (!errors.some((e) => e.includes("丁寧な"))) {
+      errors.push(msg);
+    }
+  }
+  return errors;
+}
+
 function engagementDraftErrors(parent) {
   const errors = [];
   if (parent.length < 70) {
@@ -212,9 +268,16 @@ export function validatePostDraft({
     }
     if (slot === "engagement") {
       errors.push(...engagementDraftErrors(parent));
+      errors.push(...humanToneErrors(parent));
     }
-    if (slot === "value" && !/[？?]\s*$/.test(parent)) {
-      errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
+    if (slot === "value") {
+      if (!/[？?]\s*$/.test(parent)) {
+        errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
+      }
+      if ((parent.match(/[？?]/g) || []).length >= 2) {
+        errors.push("value スロットの疑問符（？または?）は末尾の1回だけにしてください");
+      }
+      errors.push(...humanToneErrors(parent));
     }
   }
 
