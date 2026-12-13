@@ -82,9 +82,10 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
       `今日は ${dateLabel}（${eventLine} / 季節キーワード: ${seasonLine}）です。`,
       `スロット: 朝の会話投稿（engagement）。テーマ: ${theme}`,
       "要件（競合で伸びている文章投稿は70〜140字、中央値115〜139字。Threadsは1投稿1テーマでリプライと会話を促す。画像は付けない）:",
-      "- parentText: 70〜150文字。スマホ1画面で読める長さ。",
+      "- parentText: 改行込みで70〜150文字。69文字以下は不合格。スマホ1画面で読める長さ。",
+      "- 必ず空行（連続する改行）を1つ以上入れる。1つの長い段落だけの投稿は不合格。",
       "- 1行目は20字以内の共感フック、または日常の疑問・あるある（例: 節約って結局どこから効く / 買い回り、毎回迷わない）。1行目に「？」は付けない。末尾の問いかけと内容を重ねない。",
-      "- 2行目以降は1行15〜25字前後で改行し、段落の間に空行を1つ入れる。全体は3〜5行。改行なしの長文ベタ打ちは禁止。1行は60字未満。",
+      "- 2行目以降は1行15〜25字前後で改行し、段落の間に空行を1つ入れる。全体は3〜5行＋空行。改行なしの長文ベタ打ちは禁止。1行は60字未満。",
       "- 生活者としてのリアルな迷いや観点を1〜2行添えて、返信の心理的ハードルを下げる（例: 食費は我慢が続かない / 買いすぎると置き場所に困る）。未所持の商品を使った・届いたという体験は書かない。",
       "- 質問（「？」または「?」）は投稿の末尾に1回だけ。1行目と末尾で質問を重複させない。",
       "- 2択のときだけ「どっち」「どちら」を使う。疑問符は末尾の1つだけ（例: まとめ買い派、こまめ買い派、どっち？）。「まとめ買い派？こまめ買い派？」のように「？」を2つ置かない。",
@@ -92,6 +93,15 @@ function buildUserPrompt({ slot, nicheConfig, eventInfo, item, angle, now, recen
       "- 自由回答（工夫・失敗談・おすすめ募集）は「どうしてる？」「何がある？」など開いた問いにする。",
       "- 「〇〇カテゴリはどれですか？」のような硬いアンケート調は避け、自然な話し言葉にする。",
       "- URLやPR表記は一切入れない。",
+      "- 合格例（この長さ・空行・末尾1問の型を守る。内容はテーマに合わせて変える）:",
+      "節約って結局どこから効く",
+      "",
+      "食費は我慢が続かないし",
+      "日用品は置き場にも困る。",
+      "固定費は手続きが面倒で",
+      "後回しにしがち。",
+      "",
+      "まとめ買い派、こまめ買い派、どっち？",
       '- JSON出力形式: { "parentText": "...", "topicTag": "..." }',
       feedbackBlock,
     ].join("\n");
@@ -404,7 +414,8 @@ export async function generatePostDraft({
   let feedback = [];
   let lastErrors = [];
 
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  const maxAttempts = slot === "engagement" ? 5 : 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const userPrompt = buildUserPrompt({
       slot,
       nicheConfig,
@@ -481,5 +492,5 @@ export async function generatePostDraft({
     feedback = validation.errors;
   }
 
-  throw new Error(`ガードレール検証に3回失敗しました (${slot}): ${lastErrors.join(" / ")}`);
+  throw new Error(`ガードレール検証に${maxAttempts}回失敗しました (${slot}): ${lastErrors.join(" / ")}`);
 }
