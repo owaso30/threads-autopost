@@ -1,4 +1,16 @@
 {
   "version": 2,
-  "daily": []
+  "daily": [
+    {
+      "date": "2026-12-13",
+      "updatedAt": "2026-12-13T09:19:48.499Z",
+      "views": 116,
+      "likes": 0,
+      "replies": 0,
+      "reposts": 0,
+      "quotes": 0,
+      "followers_count": 113,
+      "clicks": 0
+    }
+  ]
 }
