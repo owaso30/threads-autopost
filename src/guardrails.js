@@ -70,6 +70,49 @@ function checkWeekdayConsistency(text, now) {
   return errors;
 }
 
+function hasThreeOrMoreListedItems(text) {
+  return String(text)
+    .split(/[。！!?？\n]+/)
+    .some((chunk) => {
+      const items = chunk
+        .split(/[、・]/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .filter((part) => !/^(どっち|どちら)/.test(part));
+      return items.length >= 3;
+    });
+}
+
+function engagementDraftErrors(parent) {
+  const errors = [];
+  if (parent.length < 70) {
+    errors.push(`engagement スロットは70文字以上で書いてください (${parent.length}文字)`);
+  }
+  if (!/\n\s*\n/.test(parent)) {
+    errors.push("engagement スロットは段落の間に空行を1つ入れてください");
+  }
+  if (!/[？?]\s*$/.test(parent)) {
+    errors.push("engagement スロットは末尾を問いかけ（？または?）で締めてください");
+  }
+  const questionCount = (parent.match(/[？?]/g) || []).length;
+  if (questionCount >= 2) {
+    errors.push("engagement スロットの疑問符（？または?）は末尾の1回だけにしてください");
+  }
+  for (const line of parent.split(/\r?\n/)) {
+    const length = line.trim().length;
+    if (length >= 60) {
+      errors.push(
+        `engagement スロットの1段落が60字以上です (${length}文字)。改行して1行60字未満にしてください`
+      );
+      break;
+    }
+  }
+  if (/どっち|どちら/.test(parent) && hasThreeOrMoreListedItems(parent)) {
+    errors.push("3つ以上の選択肢を並べた投稿で「どっち」「どちら」は使えません。「どれ」を使ってください");
+  }
+  return errors;
+}
+
 /**
  * Deterministic quality gate for generated Threads posts across all 3 slots.
  */
@@ -167,8 +210,8 @@ export function validatePostDraft({
     if (PR_REGEX.test(combined)) {
       errors.push(`${slot} スロットにPR表記を含めることは禁止です`);
     }
-    if (slot === "engagement" && !/[？?]/.test(parent)) {
-      errors.push("engagement スロットには読者への問いかけ（？または?）が必要です");
+    if (slot === "engagement") {
+      errors.push(...engagementDraftErrors(parent));
     }
     if (slot === "value" && !/[？?]\s*$/.test(parent)) {
       errors.push("value スロットは読者が答えやすい問いかけ（？で終わる1行）で締めてください");
