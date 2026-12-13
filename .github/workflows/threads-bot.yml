@@ -2,13 +2,16 @@ name: Threads Auto Post Bot v2
 
 on:
   schedule:
+    # Fallback / backup triggers (primary on-time trigger is Cloudflare Workers via workflow_dispatch).
+    # Post runs use slot=auto so delayed GitHub Actions cron fires resolve by actual JST hour,
+    # and decidePostAction() prevents duplicate posts for already-published slots.
     # 07:00 JST (22:00 UTC): PDCA learn
     - cron: "0 22 * * *"
-    # 07:30 JST (22:30 UTC): engagement slot
+    # 07:30 JST (22:30 UTC): post (auto -> engagement)
     - cron: "30 22 * * *"
-    # 12:15 JST (03:15 UTC): value slot
+    # 12:15 JST (03:15 UTC): post (auto -> value)
     - cron: "15 3 * * *"
-    # 20:15 JST (11:15 UTC): affiliate slot
+    # 20:15 JST (11:15 UTC): post (auto -> affiliate)
     - cron: "15 11 * * *"
   workflow_dispatch:
     inputs:
@@ -72,19 +75,9 @@ jobs:
             echo "slot=auto" >> "$GITHUB_OUTPUT"
             echo "force=false" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "30 22 * * *" ]; then
-            echo "command=post" >> "$GITHUB_OUTPUT"
-            echo "slot=engagement" >> "$GITHUB_OUTPUT"
-            echo "force=false" >> "$GITHUB_OUTPUT"
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "15 3 * * *" ]; then
-            echo "command=post" >> "$GITHUB_OUTPUT"
-            echo "slot=value" >> "$GITHUB_OUTPUT"
-            echo "force=false" >> "$GITHUB_OUTPUT"
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "command=post" >> "$GITHUB_OUTPUT"
-            echo "slot=affiliate" >> "$GITHUB_OUTPUT"
+            echo "slot=auto" >> "$GITHUB_OUTPUT"
             echo "force=false" >> "$GITHUB_OUTPUT"
             echo "dry_run=false" >> "$GITHUB_OUTPUT"
           fi
