@@ -72,7 +72,27 @@ describe("post pipeline & pending reply recovery", async () => {
       } else {
         assert.equal(renderCalls, 0);
         assert.equal(res.post.publishedImageCount, 0);
-        assert.match(res.post.parentText, /[？?]$/);
+        assert.ok(res.post.parentText.length >= 70);
+      }
+    }
+
+    for (const [closingTone, expectedPattern] of [
+      ["question", /[？?]$/],
+      ["statement", /[^？?]$/],
+    ]) {
+      for (const slot of ["engagement", "value"]) {
+        const { deps } = baseDeps({ closingTone });
+        const res = await runPostPipeline({
+          requestedSlot: slot,
+          force: true,
+          dryRun: true,
+          mock: true,
+          now: new Date("2026-12-12T20:00:00+09:00"),
+          deps,
+        });
+        assert.equal(res.status, "dry_run");
+        assert.equal(res.closingTone, closingTone);
+        assert.match(res.parentText, expectedPattern);
       }
     }
   });

@@ -44,8 +44,8 @@ GitHub Actions (Fallback Cron) ───────────────▶ 
 ### `src/content/`
 - `events.js`: `config/sale_calendar.json` と JST 日付から固定イベント（1日・5と0の日・18日）と大型セール期間を判定し、推奨切り口と季節キーワードを返す。
 - `scoring.js`: ハードカットオフ（レビュー 50 件以上・★4.2 以上・価格帯・14 日商品重複・直近 2 件ショップ重複排除）と 0〜100 点スコアリング（`priceBand:20`, `reviews:25`, `dealValue:30`, `commission:15`, `seasonEvent:10`）。
-- `guardrails.js`: `#PR` 以外のハッシュタグ除去、文字数/許可 `topicTag`/NG フレーズ/虚偽体験フレーズ/JST 曜日整合性、直近 15 件の 2-gram Jaccard 類似度（`<0.45`）と先頭 15 字一致チェック、スロット別ルール（`engagement` / `value` の丁寧口調・末尾 1 問・空行、`affiliate` の URL 分離・末尾 `#PR`・数字必須）を検証。
-- `generate.js`: `gpt-5.4-mini` JSON モードで下書きを生成し、ガードレール違反や `findUnsupportedNumbers`（商品実データにない捏造数値）を検出した場合はエラーフィードバック付きで自動リトライ（`engagement` 最大 5 回、他最大 3 回）。`affiliate` のみ表紙 1 枚スライド（`type: "cover"`）を構築。
+- `guardrails.js`: `#PR` 以外のハッシュタグ除去、文字数/許可 `topicTag`/NG フレーズ/虚偽体験フレーズ/JST 曜日整合性、直近 15 件の 2-gram Jaccard 類似度（`<0.45`）と先頭 15 字一致チェック、スロット別ルール（`engagement` / `value` の丁寧口調・`closingTone` に応じた末尾 1 問または問いかけ禁止・空行、`affiliate` の URL 分離・末尾 `#PR`・数字必須）を検証。
+- `generate.js`: `gpt-5.4-mini` JSON モードで下書きを生成し、朝・昼スロットでは文末トーン（`question` 約25% / `statement` 約75%）を抽選してプロンプトとガードレールを切り替える。ガードレール違反や `findUnsupportedNumbers`（商品実データにない捏造数値）を検出した場合はエラーフィードバック付きで自動リトライ（`engagement` 最大 5 回、他最大 3 回）。`affiliate` のみ表紙 1 枚スライド（`type: "cover"`）を構築。
 - `cards.js`: `@resvg/resvg-js` により 1080×1350 (4:5) の文字完結ポップチラシ風 PNG を生成（外部商品画像は埋め込まない）。`docs/cards/` に出力し、`YYYYMMDD-*.png` かつ 14 日超のファイルのみを削除清掃する。
 
 ### `src/pipeline/`

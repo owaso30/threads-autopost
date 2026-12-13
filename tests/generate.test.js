@@ -10,7 +10,9 @@ import {
   findUnsupportedNumbers,
   generatePostDraft,
   parsePackQuantity,
+  QUESTION_TONE_RATIO,
   selectAffiliateAngle,
+  selectClosingTone,
   shortProductLabel,
 } from "../src/content/generate.js";
 
@@ -56,6 +58,7 @@ describe("generatePostDraft", async () => {
       eventInfo,
       now,
       openaiClient: engClient,
+      closingTone: "question",
     });
     assert.equal(eng.slot, "engagement");
     assert.equal(eng.topicTag, "節約");
@@ -79,6 +82,7 @@ describe("generatePostDraft", async () => {
       eventInfo,
       now,
       openaiClient: valClient,
+      closingTone: "question",
     });
     assert.equal(val.slot, "value");
     assert.equal(val.attempts, 2);
@@ -324,8 +328,15 @@ describe("generatePostDraft", async () => {
         },
       },
     };
-    await generatePostDraft({ slot: "engagement", nicheConfig, eventInfo, now, openaiClient: client });
-    assert.match(prompts[0], /（engagement）/);
+    await generatePostDraft({
+      slot: "engagement",
+      nicheConfig,
+      eventInfo,
+      now,
+      openaiClient: client,
+      closingTone: "question",
+    });
+    assert.match(prompts[0], /（engagement \/ 問いかけモード）/);
     assert.match(prompts[0], /70〜150文字/);
     assert.match(prompts[0], /69文字以下は不合格/);
     assert.match(prompts[0], /空行（連続する改行）を1つ以上/);
@@ -361,7 +372,14 @@ describe("generatePostDraft", async () => {
         },
       },
     };
-    await generatePostDraft({ slot: "value", nicheConfig, eventInfo, now, openaiClient: client });
+    await generatePostDraft({
+      slot: "value",
+      nicheConfig,
+      eventInfo,
+      now,
+      openaiClient: client,
+      closingTone: "question",
+    });
     assert.match(prompts[0], /90〜170文字/);
     assert.match(prompts[0], /1行目は20字以内の共感フック/);
     assert.match(prompts[0], /です・ます/);
@@ -388,6 +406,7 @@ describe("generatePostDraft", async () => {
       eventInfo,
       now,
       openaiClient: retryClient,
+      closingTone: "question",
     });
     assert.equal(draft.attempts, 2);
     assert.equal(retryClient.calls.length, 2);
@@ -399,5 +418,68 @@ describe("generatePostDraft", async () => {
     assert.equal(selectAffiliateAngle([]), "deal_math");
     assert.equal(selectAffiliateAngle([{ slot: "affiliate", angle: "deal_math" }]), "failure_avoid");
     assert.equal(selectAffiliateAngle([{ slot: "affiliate", angle: "qol_upgrade" }]), "deal_math");
+  });
+
+  it("samples closingTone at ~25% question and ~75% statement", () => {
+    assert.equal(QUESTION_TONE_RATIO, 0.25);
+    assert.equal(selectClosingTone(0), "question");
+    assert.equal(selectClosingTone(0.249), "question");
+    assert.equal(selectClosingTone(0.25), "statement");
+    assert.equal(selectClosingTone(0.99), "statement");
+
+    const samples = 10000;
+    let questionCount = 0;
+    for (let i = 0; i < samples; i += 1) {
+      if (selectClosingTone(i / samples) === "question") questionCount += 1;
+    }
+    assert.equal(questionCount, 2500);
+  });
+
+  it("enforces statement mode (non-question) for engagement and value slots", async () => {
+    const engClient = createMockOpenAI([
+      {
+        parentText:
+          "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは定番品です。\n\nみなさんはどうですか？",
+        topicTag: "節約",
+      },
+      {
+        parentText:
+          "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\n少し高くても、使い切れるもののほうが満足度は高いです。",
+        topicTag: "節約",
+      },
+    ]);
+    const eng = await generatePostDraft({
+      slot: "engagement",
+      nicheConfig,
+      eventInfo,
+      now,
+      openaiClient: engClient,
+      randomFn: () => 0.5,
+    });
+    assert.equal(eng.closingTone, "statement");
+    assert.equal(eng.attempts, 2);
+    assert.match(engClient.calls[0].messages[1].content, /非問いかけモード/);
+    assert.match(engClient.calls[0].messages[1].content, /問いかけ禁止/);
+    assert.doesNotMatch(eng.parentText, /[？?]/);
+
+    const valClient = createMockOpenAI([
+      {
+        parentText:
+          "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\n星の数だけでなく低評価の理由まで見ておくと安心です。",
+        topicTag: "お得情報",
+      },
+    ]);
+    const val = await generatePostDraft({
+      slot: "value",
+      nicheConfig,
+      eventInfo,
+      now,
+      openaiClient: valClient,
+      randomFn: () => 0.8,
+    });
+    assert.equal(val.closingTone, "statement");
+    assert.equal(val.attempts, 1);
+    assert.match(valClient.calls[0].messages[1].content, /非問いかけモード/);
+    assert.doesNotMatch(val.parentText, /[？?]/);
   });
 });

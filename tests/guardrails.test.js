@@ -279,4 +279,64 @@ describe("guardrails", async () => {
     });
     assert.equal(politeValue.ok, true, politeValue.errors.join(" / "));
   });
+
+  it("supports statement closingTone (no questions) for engagement and value slots", () => {
+    const goodEngStatement = validatePostDraft({
+      slot: "engagement",
+      closingTone: "statement",
+      parentText:
+        "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは、\n毎日迷わず手に取れる定番品だったりします。\n\n少し高くても、使い切れるもののほうが満足度は高いです。",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(goodEngStatement.ok, true, goodEngStatement.errors.join(" / "));
+
+    const goodValueStatement = validatePostDraft({
+      slot: "value",
+      closingTone: "statement",
+      parentText:
+        "★4.5の高評価でも、星1〜2のレビューを\n開くと急に買う気が冷める瞬間ってありますよね。\n\n『梱包が雑』くらいならまだしも、\n『写真と別物』『2回で壊れた』が並ぶときは要注意です。\n\n星の数だけでなく低評価の理由まで見ておくと安心です。",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(goodValueStatement.ok, true, goodValueStatement.errors.join(" / "));
+
+    const withQuestionMark = validatePostDraft({
+      slot: "engagement",
+      closingTone: "statement",
+      parentText:
+        "安いからと買った日用品ほど、\nなぜか棚の奥で余りがちですよね。\n\n結局いちばんコスパが良いのは定番品です。\n\nみなさんはどうですか？",
+      topicTag: "節約",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(withQuestionMark.ok, false);
+    assert.ok(withQuestionMark.errors.some((e) => e.includes("非問いかけモード")));
+
+    const withSolicit = validatePostDraft({
+      slot: "value",
+      closingTone: "statement",
+      parentText:
+        "レビューは星の数だけでなく低評価の中身も大事ですよね。\n\nおすすめの見方があればぜひ教えてください。",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(withSolicit.ok, false);
+    assert.ok(withSolicit.errors.some((e) => e.includes("教えてください")));
+
+    const withPeriodQuestion = validatePostDraft({
+      slot: "value",
+      closingTone: "statement",
+      parentText:
+        "レビューは星の数だけでなく低評価の中身も大事ですよね。\n\n普段はどちらを先に見ていますか。",
+      topicTag: "お得情報",
+      now: satNow,
+      nicheConfig,
+    });
+    assert.equal(withPeriodQuestion.ok, false);
+    assert.ok(withPeriodQuestion.errors.some((e) => e.includes("問いかけ表現")));
+  });
 });
