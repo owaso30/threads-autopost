@@ -321,18 +321,51 @@ export function cleanProductName(itemName = "") {
     .slice(0, 46);
 }
 
+const PROMO_NOISE_PHRASES = [
+  /ゆうパケット対象/g,
+  /ゆうパケット/g,
+  /メール便/g,
+  /ネコポス/g,
+  /宅配便/g,
+  /ポスト投函/g,
+  /送料無料/g,
+  /送料込/g,
+  /ポイント\s*\d+\s*倍/g,
+  /P\s*\d+\s*倍/gi,
+  /\d[\d,]*\s*円\s*ポッキリ/g,
+  /スーパー\s*DEAL/gi,
+  /お買い物マラソン/g,
+  /スーパー\s*SALE/gi,
+  /タイムセール/g,
+  /メディア紹介/g,
+  /紹介商品/g,
+  /あさイチ[^\s]*/g,
+  /テレビ[^\s]*/g,
+  /クーポン[^\s]*/g,
+  /楽天\s*\d+\s*位/g,
+];
+
+const NOISE_TOKEN_REGEX =
+  /^(?:ゆうパケット|メール便|ネコポス|宅配便|即納|あす楽|翌日配送|半額|DEAL|買い回り|限定|特価|NHK|TV|公式|正規|正規品|対象|人気|おすすめ)$/i;
+
 /**
  * A short product label made of whole tokens from the item name.
- * Stops before a token would be cut mid-word, and skips promo phrases.
+ * Preserves text inside brackets, strips promo/shipping/media noise, and avoids cutting tokens mid-word.
  */
 export function shortProductLabel(itemName = "", maxChars = 14) {
-  const cleaned = String(itemName)
-    .replace(/【[^】]*】|［[^］]*］|\[[^\]]*\]|＼[^／]*／|＜[^＞]*＞|<[^>]*>/g, " ")
-    .replace(/[★☆◆◇■□●○※!！]+/g, " ")
-    .replace(/送料無料|ポイント\s*\d+\s*倍|\d[\d,]*\s*円\s*ポッキリ/g, " ")
+  let cleaned = String(itemName)
+    .replace(/[【】［］\[\]＼／＜＞<>「」『』()（）|｜・/]+/g, " ")
+    .replace(/[★☆◆◇■□●○※!！]+/g, " ");
+  for (const pattern of PROMO_NOISE_PHRASES) {
+    cleaned = cleaned.replace(pattern, " ");
+  }
+  const tokens = cleaned
     .replace(/\s+/g, " ")
-    .trim();
-  const tokens = cleaned.split(" ").filter(Boolean);
+    .trim()
+    .split(" ")
+    .map((tok) => tok.replace(/^[\s・,，.。:：;；\-‐—~～]+|[\s・,，.。:：;；\-‐—~～]+$/g, ""))
+    .filter((tok) => tok && !NOISE_TOKEN_REGEX.test(tok));
+
   const kept = [];
   let len = 0;
   for (const tok of tokens) {
@@ -380,7 +413,12 @@ export function buildAffiliateSlides({ parsed = {}, item = {}, eventInfo = {}, n
   if (!lead || findUnsupportedNumbers(lead, ctx).length > 0) lead = "";
   const kicker = cleanText(coverIn.kicker || "楽天でまとめ買いするなら", 14).replace(/\d+/g, "");
   const fromName = shortProductLabel(item.itemName);
-  const name = fromName || lead.replace(/[がでをに]$/u, "");
+  const leadBase = lead.replace(/[がでをに]$/u, "").trim();
+  const leadIsQuantityOnly = /^[\d.,]+\s*[個本袋枚ロールパック箱缶足組セット円倍]+$/.test(leadBase);
+  const name =
+    fromName && ([...fromName].length > 4 || !leadBase || leadIsQuantityOnly)
+      ? fromName
+      : leadBase || fromName;
 
   const countText = f.reviewCount > 0 ? `${f.reviewCount.toLocaleString("ja-JP")}件` : "";
   const burst = f.rate >= 2 ? { top: "ポイント", main: `${f.rate}倍` } : null;

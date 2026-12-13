@@ -264,6 +264,18 @@ describe("generatePostDraft", async () => {
       shortProductLabel("＼ポイント5倍／ フレーバー ナッツ 詰め合わせ nuts link 送料無料 2026 おつまみ セット ギフト"),
       "フレーバー ナッツ"
     );
+    const peelerLabel = shortProductLabel(
+      "【ののじ キャベピィMAX(ダークグリーン)】・ ゆうパケット対象・ NHK 「あさイチ」紹介商品 ・ ピーラー キャベツ 千切り スライサー"
+    );
+    assert.ok(peelerLabel.includes("ののじ"), peelerLabel);
+    assert.ok(peelerLabel.includes("キャベピィMAX"), peelerLabel);
+    assert.ok(!peelerLabel.includes("ゆうパケット"), peelerLabel);
+
+    const leadFallback = buildAffiliateSlides({
+      parsed: { cover: { kicker: "時短調理に", lead: "ののじのキャベツピーラーが" } },
+      item: { itemName: "【公式】・ゆうパケット対象・送料無料", itemPrice: 1540, pointRate: 1, postageFlag: 0 },
+    });
+    assert.equal(leadFallback[0].name, "ののじのキャベツピーラー");
     assert.deepEqual(buildCarouselSlides({ slot: "value", parsed: {} }), []);
     assert.deepEqual(buildCarouselSlides({ slot: "affiliate", parsed: {} }), []);
   });
