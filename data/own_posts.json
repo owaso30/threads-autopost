@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17983837631917470",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "節約",
+      "parentText": "今年いちばん削れたのはどれ？\n固定費、食費、日用品費。見直して効きやすいのはどこだったか、気になります。家計の節約で「一番手応えがあった支出カテゴリ」はどっちですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-13T00:14:22.426Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18086189585370180",
       "replyIds": [
         "17993885928095781"
