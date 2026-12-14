@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17971340613215152",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "高評価だけで安心\n\n★4.4でも星1〜2を\n開くと見えます。\n\n配送遅延ばかりなら\n品より運送面の話です。\n\n写真と別物が多い時は\n評価の中身が先です。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-14T02:28:06.502Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18126149672471870",
       "replyIds": [],
       "slot": "engagement",
