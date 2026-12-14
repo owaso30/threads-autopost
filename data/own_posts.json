@@ -29,7 +29,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "pending",
+      "metricsAt": "2026-12-14T09:44:34.947Z"
     },
     {
       "id": "18126149672471870",
@@ -49,7 +50,7 @@
       "score": null,
       "postedAt": "2026-12-13T22:31:04.814Z",
       "metrics": {
-        "views": 0,
+        "views": 37,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -59,7 +60,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "pending",
+      "metricsAt": "2026-12-14T09:44:34.947Z"
     },
     {
       "id": "18110148962642189",
@@ -89,8 +91,8 @@
         "engagementScore": 1,
         "engagementRate": 0.0625
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-13T22:00:29.027Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-14T09:44:34.947Z"
     },
     {
       "id": "17983837631917470",
@@ -120,8 +122,8 @@
         "engagementScore": 21,
         "engagementRate": 0.3962
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-13T22:00:29.027Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-14T09:44:34.947Z"
     },
     {
       "id": "18086189585370180",
@@ -154,7 +156,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-13T22:00:29.027Z"
+      "metricsAt": "2026-12-14T09:44:34.947Z"
     },
     {
       "id": "18027369779933245",
