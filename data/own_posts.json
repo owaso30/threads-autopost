@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18106976609422821",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "年末の後回し\n\n見えない場所ほど、つい先送りになりますよね。\n毎年いちばん面倒なのは、冷蔵庫の奥か洗面所の下か\n最後に触るまで気づかない場所です。\n\nみなさんは、どの場所が一番後回しになりがちですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-14T22:31:08.225Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17971340613215152",
       "replyIds": [],
       "slot": "value",
