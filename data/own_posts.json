@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18390768073235866",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "まとめ買いの罠\n\n安いとつい多めに買うのに、\n棚の奥で同じ箱が増えがちです。\n\n置き場所と消費ペースが合わないと、\nお得なのに静かに圧迫しますよね。\n\n日用品でいちばん余りやすいのは何ですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-15T22:31:03.691Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18126795580990500",
       "replyIds": [
         "17889503511628314"
