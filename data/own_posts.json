@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18129741410308571",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "まとめ買いの高揚感\n\n届いた瞬間は得した気分なのに、\n置き場が埋まると少し落ち着きます。\n\n使い切る前に新しい在庫が見えると、\nなんだか買い足しの気持ちが鈍ります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-16T22:31:13.743Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17968890459243571",
       "replyIds": [],
       "slot": "value",
