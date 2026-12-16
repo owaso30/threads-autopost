@@ -1,30 +1,30 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-16T09:39:59.646Z",
+  "updatedAt": "2026-12-16T22:01:11.746Z",
   "nicheId": "rakuten-deals-daily",
   "stats": {
     "bySlot": {
       "engagement": {
         "count": 4,
-        "matureCount": 3,
+        "matureCount": 4,
         "gatePassed": false,
-        "medianViews": 54,
-        "avgViews": 36,
-        "avgEngagementRate": 0.1914,
+        "medianViews": 27,
+        "avgViews": 27,
+        "avgEngagementRate": 0.1435,
         "winCount": 0,
-        "neutralCount": 0,
+        "neutralCount": 1,
         "loseCount": 3,
         "winRate": 0
       },
       "value": {
         "count": 4,
-        "matureCount": 3,
+        "matureCount": 4,
         "gatePassed": false,
-        "medianViews": 1,
-        "avgViews": 5.7,
-        "avgEngagementRate": 0.0208,
+        "medianViews": 1.5,
+        "avgViews": 5.3,
+        "avgEngagementRate": 0.0147,
         "winCount": 0,
-        "neutralCount": 0,
+        "neutralCount": 1,
         "loseCount": 3,
         "winRate": 0
       },
@@ -42,14 +42,14 @@
       }
     },
     "accountLatest": {
-      "date": "2026-12-16",
-      "updatedAt": "2026-12-16T09:39:58.093Z",
+      "date": "2026-12-17",
+      "updatedAt": "2026-12-16T22:01:10.788Z",
       "views": 15,
       "likes": 0,
       "replies": 0,
       "reposts": 0,
       "quotes": 0,
-      "followers_count": 114,
+      "followers_count": 115,
       "clicks": 0
     }
   },
