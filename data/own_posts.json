@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17968890459243571",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "5と0のつく日\n買い回り重ねの見方\n\n10倍でも100%ではないので、\n5,000円を10店舗で買うより\n単価と送料込みで見るほうが\n結局すっきりします。\n\n合計額が同じでも、\n実質還元は細かい買い物を\n散らすほど見えやすいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-16T03:15:34.337Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18390768073235866",
       "replyIds": [],
       "slot": "engagement",
