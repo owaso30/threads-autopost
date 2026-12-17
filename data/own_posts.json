@@ -21,9 +21,9 @@
       "score": 59.8,
       "postedAt": "2026-12-17T09:56:25.515Z",
       "metrics": {
-        "views": 0,
+        "views": 1,
         "likes": 0,
-        "replies": 0,
+        "replies": 1,
         "reposts": 0,
         "quotes": 0,
         "shares": 0,
@@ -31,7 +31,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18078370562781474",
@@ -51,17 +52,18 @@
       "score": null,
       "postedAt": "2026-12-17T02:39:54.636Z",
       "metrics": {
-        "views": 0,
+        "views": 6,
         "likes": 0,
-        "replies": 0,
+        "replies": 1,
         "reposts": 0,
         "quotes": 0,
         "shares": 0,
-        "organicReplies": 0,
-        "engagementScore": 0,
-        "engagementRate": 0
+        "organicReplies": 1,
+        "engagementScore": 5,
+        "engagementRate": 0.8333
       },
-      "verdict": "pending"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18129741410308571",
@@ -81,7 +83,7 @@
       "score": null,
       "postedAt": "2026-12-16T22:31:13.743Z",
       "metrics": {
-        "views": 4,
+        "views": 5,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -91,8 +93,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "17968890459243571",
@@ -122,8 +124,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18390768073235866",
@@ -154,7 +156,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18126795580990500",
@@ -187,7 +189,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18358315489267795",
@@ -218,7 +220,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18106976609422821",
@@ -249,7 +251,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "17971340613215152",
@@ -280,7 +282,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18126149672471870",
@@ -310,8 +312,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18110148962642189",
@@ -342,7 +344,7 @@
         "engagementRate": 0.0588
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "17983837631917470",
@@ -372,8 +374,8 @@
         "engagementScore": 31,
         "engagementRate": 0.5741
       },
-      "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18086189585370180",
@@ -406,7 +408,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-17T01:57:31.836Z"
+      "metricsAt": "2026-12-17T22:00:30.440Z"
     },
     {
       "id": "18027369779933245",
