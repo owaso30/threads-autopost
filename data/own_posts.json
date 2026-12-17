@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18078370562781474",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "在庫切れの地味な損\n\n洗剤や保湿剤は、残り2回分くらいで補充候補に入ると\n重複買いがかなり減ります。\n\n楽天のポイントが多い日に寄せても、置き場が埋まらない量が結局いちばん扱いやすいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-17T02:39:54.636Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18129741410308571",
       "replyIds": [],
       "slot": "engagement",
