@@ -1,19 +1,19 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-16T22:01:11.746Z",
+  "updatedAt": "2026-12-17T01:57:36.655Z",
   "nicheId": "rakuten-deals-daily",
   "stats": {
     "bySlot": {
       "engagement": {
-        "count": 4,
+        "count": 5,
         "matureCount": 4,
         "gatePassed": false,
         "medianViews": 27,
         "avgViews": 27,
         "avgEngagementRate": 0.1435,
         "winCount": 0,
-        "neutralCount": 1,
-        "loseCount": 3,
+        "neutralCount": 0,
+        "loseCount": 4,
         "winRate": 0
       },
       "value": {
@@ -43,7 +43,7 @@
     },
     "accountLatest": {
       "date": "2026-12-17",
-      "updatedAt": "2026-12-16T22:01:10.788Z",
+      "updatedAt": "2026-12-17T01:57:34.929Z",
       "views": 15,
       "likes": 0,
       "replies": 0,

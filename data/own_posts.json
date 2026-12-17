@@ -19,7 +19,7 @@
       "score": null,
       "postedAt": "2026-12-16T22:31:13.743Z",
       "metrics": {
-        "views": 0,
+        "views": 4,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -29,7 +29,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "pending",
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "17968890459243571",
@@ -60,7 +61,7 @@
         "engagementRate": 0
       },
       "verdict": "neutral",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18390768073235866",
@@ -90,8 +91,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18126795580990500",
@@ -124,7 +125,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18358315489267795",
@@ -155,7 +156,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18106976609422821",
@@ -186,7 +187,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "17971340613215152",
@@ -217,7 +218,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18126149672471870",
@@ -248,7 +249,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18110148962642189",
@@ -279,7 +280,7 @@
         "engagementRate": 0.0588
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "17983837631917470",
@@ -310,7 +311,7 @@
         "engagementRate": 0.5741
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18086189585370180",
@@ -343,7 +344,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-16T22:01:07.718Z"
+      "metricsAt": "2026-12-17T01:57:31.836Z"
     },
     {
       "id": "18027369779933245",
