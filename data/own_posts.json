@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18150527380591095",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "ラベルレスの静けさ\n\n見た目の情報が減るだけで、棚も気分も少し軽くなります。\n大容量洗剤も、買い足しの回数が減る安心感があります。\n地味ですが、こういう小さな手間減りが残ります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-17T22:31:34.526Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18114184016289335",
       "replyIds": [
         "18045201587894130"
