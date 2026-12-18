@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18112720328573693",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "ストックの空白\n\n洗剤も紙も米も、切れる瞬間だけ妙に高く見えます。\n安い時にまとめると安心なのに、置き場が静かに圧迫されます。\nみなさんは何を先に補充しますか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-18T22:31:02.509Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18142438090652200",
       "replyIds": [
         "18382560409212421"
