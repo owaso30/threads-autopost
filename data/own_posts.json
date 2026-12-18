@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18131091976681292",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "18日の使い分け\n\nワンダフルデーは、まとめ買いの\n条件がそろう日に向いています。\n18日は、ランク別の上乗せがある分\n単価が大きいものほど効きやすいです。\n\n日用品の箱買いは1日。\n高めの冬物や年末ストックは18日。\nこの見方だと迷いにくいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-18T03:15:41.609Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18150527380591095",
       "replyIds": [],
       "slot": "engagement",
