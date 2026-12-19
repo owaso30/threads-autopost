@@ -2,6 +2,38 @@
   "version": 2,
   "posts": [
     {
+      "id": "18107759060382614",
+      "replyIds": [
+        "17939350296143031"
+      ],
+      "slot": "affiliate",
+      "angle": "failure_avoid",
+      "categoryId": "pokkiri-1000",
+      "topicTag": "暮らし",
+      "parentText": "寒い夜の家ラーメン候補\n\n6人前で1000円は、\n年末の在庫用にも手が出しやすい。\nレビュー2709件、評価4.67で\n選ぶ時の安心材料も見やすいです。\n\n詳細は返信に置きます。\n\n#PR",
+      "replyText": "濃いめの豚骨を家で手早く楽しみたい人向け。まとめ買い前に、辛さや麺の好み、替え玉感覚で食べる量に合うかは見ておきたいです。\n\nPR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/g00us43o.4qw3j6d0.g00us43o.4qw3k048/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fqgift%2Fkurohama-07np%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fqgift%2Fi%2F10000004%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n※価格・ポイント倍率は投稿時点の情報です",
+      "mediaTypeUsed": "IMAGE",
+      "publishedImageCount": 1,
+      "itemCode": "qgift:10000004",
+      "itemName": "＼2時間限定全品半額クーポン／ 博多長浜豚骨とんこつ ラーメン 黒浜 6人前 1000円 お取り寄せ グルメ 福岡 ご当地 ラーメン ポイント消化 訳あり 食品 送料無料 ポイント利用",
+      "shopName": "九州からの贈り物 楽天市場店",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00us43o.4qw3j6d0.g00us43o.4qw3k048/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fqgift%2Fkurohama-07np%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fqgift%2Fi%2F10000004%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "score": 65.05,
+      "postedAt": "2026-12-19T09:17:47.197Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17960710203316298",
       "replyIds": [],
       "slot": "value",
