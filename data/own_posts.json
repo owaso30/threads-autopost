@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18389235691236511",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "ふるさと納税の迷いどころ\n\n日用品は結局、棚が静かに埋まります。\nグルメは食べるたびに満足感が残ります。\n\n暮らしの安心を取るか、年末のごちそう感を取るかです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-19T22:31:16.641Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18107759060382614",
       "replyIds": [
         "17939350296143031"
