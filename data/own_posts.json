@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17960710203316298",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "ファッション",
+      "parentText": "サイズ表の盲点\n\nプチプラ服はレビュー数より、\nサイズ表の身幅と着丈を先に見ると\n外しにくいです。\n\n普段サイズでも\n1cm違いで印象が変わるので、\nレビューの体型メモが参考になります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-19T03:15:39.979Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18112720328573693",
       "replyIds": [],
       "slot": "engagement",
