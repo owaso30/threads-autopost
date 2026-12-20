@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17905438419387031",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "還元の重なり方\n\n5と0のつく日は\nカード分の上乗せが入ります\n\n買い回りは店舗数で積み上がるので\n同じ1万円でも見え方が変わります\n\nたとえば5店舗なら\n実質の差がかなり出やすいです",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-20T03:16:07.533Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18389235691236511",
       "replyIds": [],
       "slot": "engagement",
