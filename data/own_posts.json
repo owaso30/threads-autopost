@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17893679919652880",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "ストックの安心感\n\n洗剤も紙もお米も、あるだけで少し落ち着きます。\n切れそうで急いで足すと、なぜか同じ物が増えます。\n棚に余裕がある日は、家計も気持ちも静かです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-20T22:31:21.561Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17895074922468414",
       "replyIds": [
         "18152001745576308"
