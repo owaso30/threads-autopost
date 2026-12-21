@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17934731976430423",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "時短グッズの価格帯\n\n安すぎると使いにくくて、\n結局また買い足しが増えがちです。\n\n少し上の価格でも、毎日すぐ手に取れるものは\nそのまま棚の定番になりやすいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-21T22:30:58.814Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18123813356326573",
       "replyIds": [
         "18474710290187200"
