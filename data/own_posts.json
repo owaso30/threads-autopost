@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18001930475833808",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "星4.5でも安心しきれない\nレビューの並び方\n\n評価の数が多くても\n低評価に配送遅延や別物感が続くと\n年末の買い回りでは少し慎重になります\n\n星だけでなく低評価の中身を見ると\n急ぎの防寒や乾燥対策で外しにくいです",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-21T03:42:03.437Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17893679919652880",
       "replyIds": [],
       "slot": "engagement",
