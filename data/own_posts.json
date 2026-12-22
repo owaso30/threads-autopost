@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18667362511022282",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "開始2時間の半額\nお気に入りに集約です\n\n開始前に入れておくと\n争奪戦の画面移動が減り\n見逃しがかなり少ないです\n\n年末の防寒や年末ストックも\n同じ流れで拾いやすいです",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-22T03:15:46.001Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17934731976430423",
       "replyIds": [],
       "slot": "engagement",
