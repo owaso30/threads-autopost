@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18355763536251946",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "かごに入れたままの待機\n\n安いのに、あとで見直すと微妙に見えてくることがあります。\n5と0のつく日に押すか迷う瞬間、ありますよね。\n皆さんは様子見派ですか、即決派ですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-22T22:44:09.343Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18124636670068316",
       "replyIds": [
         "18129598532053809"
