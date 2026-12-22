@@ -21,9 +21,9 @@
       "score": 64.18,
       "postedAt": "2026-12-22T10:20:07.187Z",
       "metrics": {
-        "views": 0,
+        "views": 5,
         "likes": 0,
-        "replies": 0,
+        "replies": 1,
         "reposts": 0,
         "quotes": 0,
         "shares": 0,
@@ -31,7 +31,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18667362511022282",
@@ -51,7 +52,7 @@
       "score": null,
       "postedAt": "2026-12-22T03:15:46.001Z",
       "metrics": {
-        "views": 0,
+        "views": 22,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -61,7 +62,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending"
+      "verdict": "neutral",
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17934731976430423",
@@ -81,7 +83,7 @@
       "score": null,
       "postedAt": "2026-12-21T22:30:58.814Z",
       "metrics": {
-        "views": 13,
+        "views": 15,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -91,8 +93,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "pending",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18123813356326573",
@@ -124,8 +126,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18001930475833808",
@@ -155,8 +157,8 @@
         "engagementScore": 0,
         "engagementRate": 0
       },
-      "verdict": "neutral",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "verdict": "lose",
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17893679919652880",
@@ -187,7 +189,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17895074922468414",
@@ -220,7 +222,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17905438419387031",
@@ -251,7 +253,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18389235691236511",
@@ -282,7 +284,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18107759060382614",
@@ -315,7 +317,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17960710203316298",
@@ -346,7 +348,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18112720328573693",
@@ -377,7 +379,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18142438090652200",
@@ -410,7 +412,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18131091976681292",
@@ -441,7 +443,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18150527380591095",
@@ -472,7 +474,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18114184016289335",
@@ -505,7 +507,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18078370562781474",
@@ -536,7 +538,7 @@
         "engagementRate": 0.8333
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18129741410308571",
@@ -567,7 +569,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17968890459243571",
@@ -598,7 +600,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18390768073235866",
@@ -629,7 +631,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18126795580990500",
@@ -662,7 +664,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18358315489267795",
@@ -693,7 +695,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18106976609422821",
@@ -724,7 +726,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17971340613215152",
@@ -755,7 +757,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18126149672471870",
@@ -786,7 +788,7 @@
         "engagementRate": 0
       },
       "verdict": "neutral",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18110148962642189",
@@ -817,7 +819,7 @@
         "engagementRate": 0.0556
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "17983837631917470",
@@ -848,7 +850,7 @@
         "engagementRate": 0.5536
       },
       "verdict": "neutral",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18086189585370180",
@@ -881,7 +883,7 @@
         "engagementRate": 0
       },
       "verdict": "lose",
-      "metricsAt": "2026-12-22T02:55:50.110Z"
+      "metricsAt": "2026-12-22T22:43:20.738Z"
     },
     {
       "id": "18027369779933245",
