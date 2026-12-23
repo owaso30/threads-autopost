@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18125545537996563",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "買い物かご待機派の気配\n\nまだ買わずに眺めている間に、\n在庫だけ静かに減る感じがあります。\n\n5と0の日の即決も、あの一瞬の納得感が残ります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-23T22:31:14.434Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17959308174301112",
       "replyIds": [
         "18114655181187001"
