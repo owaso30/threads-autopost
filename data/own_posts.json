@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18091341671558479",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "買い回りの伸びどき\n\n5と0のつく日に\nショップ買い回りを重ねると、\n表示倍率がそのままでも\n実質の差がじわっと出ます。\n\n1万円を10店舗で買うより、\n必要分を分散した方が\nポイントの戻りが見えやすいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-23T02:41:39.267Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18355763536251946",
       "replyIds": [],
       "slot": "engagement",
