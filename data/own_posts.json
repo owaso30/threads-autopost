@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18484366159141455",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "半額2時間の取りこぼし\n\n開始前にお気に入りへ入れておくと\n通知からすぐ開けて見逃しが減ります\n\n防寒や年末ストックは\n半額クーポンの対象が先に埋まりやすいので\n入口を作っておく感覚が安心です",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-24T02:51:09.061Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18125545537996563",
       "replyIds": [],
       "slot": "engagement",
