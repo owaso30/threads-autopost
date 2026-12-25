@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18227189077355859",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "1,000円ポッキリの境界線\n\n買い回り調整は、\nあと数百円の不足ならかなり相性がいいです。\n\nただ、送料別で実質1,200円台になると\nポイント増分より高くつきやすいです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-25T02:51:17.553Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18104584076241601",
       "replyIds": [
         "17952664728377780"
