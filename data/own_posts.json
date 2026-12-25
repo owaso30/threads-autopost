@@ -2,6 +2,38 @@
   "version": 2,
   "posts": [
     {
+      "id": "18109542617371550",
+      "replyIds": [
+        "18094202465315950"
+      ],
+      "slot": "affiliate",
+      "angle": "qol_upgrade",
+      "categoryId": "practical-fashion-winter",
+      "topicTag": "ファッション",
+      "parentText": "冬の通勤服、\n迷う前にこれ。\n\n裏起毛か通常か選べて、\nストレッチ入りで動きやすい。\n\n実質1528円、\nレビュー1474件。\n\n詳細は返信に置きます。\n\n#PR",
+      "replyText": "通勤にも普段着にも寄せやすい1本。裾のテーパード感や、裏起毛の厚みが気になる人はサイズ表を先に見ておくと選びやすいです。\n\nPR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/g00qvfko.4qw3jb0c.g00qvfko.4qw3k0b5/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fshirtshouse%2Fsun-ux-pnt-1930%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fshirtshouse%2Fi%2F10008843%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n※価格・ポイント倍率は投稿時点の情報です",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": "shirtshouse:10008843",
+      "itemName": "パンツ メンズ チノパン ズボン イージーパンツ 暖パン 裏起毛 or 通常 ボトムス ストレッチ テーパード ワークパンツ きれいめ ブラック ネイビー グレー ベージュ カーキ M L LL sun-ux-pnt-1930 メール便で送料無料 2枚で2通",
+      "shopName": "アトリエ365 -ワイシャツ&通勤服-",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00qvfko.4qw3jb0c.g00qvfko.4qw3k0b5/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fshirtshouse%2Fsun-ux-pnt-1930%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fshirtshouse%2Fi%2F10008843%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "score": 67.25,
+      "postedAt": "2026-12-25T10:40:01.932Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18227189077355859",
       "replyIds": [],
       "slot": "value",
