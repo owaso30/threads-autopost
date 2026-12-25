@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17925900504240315",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "ふるさと納税の満足感\n\nまとめて届く安心感があって、日用品は買い回りで少しずつ足すほうが気楽です。\n年末はこの切り分けが、いちばん散らからない気がします。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-25T22:31:03.329Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18109542617371550",
       "replyIds": [
         "18094202465315950"
