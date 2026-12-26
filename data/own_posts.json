@@ -2,6 +2,38 @@
   "version": 2,
   "posts": [
     {
+      "id": "18384018436242946",
+      "replyIds": [
+        "18171119683493073"
+      ],
+      "slot": "affiliate",
+      "angle": "deal_math",
+      "categoryId": "pokkiri-1000",
+      "topicTag": "暮らし",
+      "parentText": "年末のご飯、\n手早く味変したい人へ\n\nパリパリ食感の福神漬で\n白ごはんも丼も寄せやすい。\n180g×2袋のまとめ使いで\n日々の常備に置きやすいです。\n\nレビュー391件で評価4.75。\n気になる方は返信へ。\n\n#PR",
+      "replyText": "ご飯のお供を切らしたくない人向け。丼やカレーの脇役として置きやすいです。2袋入りなので、食べる頻度や冷蔵の空き、送料条件を見てから決めたいです。\n\nPR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/g00ss5eo.4qw3jce0.g00ss5eo.4qw3k0eb/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnishinoya-k%2F10-0-347%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnishinoya-k%2Fi%2F10000164%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n※価格・ポイント倍率は投稿時点の情報です",
+      "mediaTypeUsed": "IMAGE",
+      "publishedImageCount": 1,
+      "itemCode": "nishinoya-k:10000164",
+      "itemName": "送料無料 漬物 パリパリ七福漬 180g×2袋 福神漬 メール便 グルメ食品 産直 訳あり 不揃い ご飯のお供 お取り寄せ グルメ 食品 税別 1000円 ポッキリ ぽっきり お買い物マラソン 買い回り ポイント消化 食品 KM 応援",
+      "shopName": "漬物・佃煮・ご飯のお供「西野屋」",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00ss5eo.4qw3jce0.g00ss5eo.4qw3k0eb/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnishinoya-k%2F10-0-347%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnishinoya-k%2Fi%2F10000164%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "score": 58.54,
+      "postedAt": "2026-12-26T10:07:04.265Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18092472710316371",
       "replyIds": [],
       "slot": "value",
