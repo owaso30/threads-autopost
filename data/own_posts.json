@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17883899904563386",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "ふるさと納税の迷い\n\n日用品はマラソンで足すと、\n年末の買い忘れが少し静かになります。\n\n返礼品は置き場所まで考えると、\nつい保守的になる感じです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-26T22:30:58.633Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18384018436242946",
       "replyIds": [
         "18171119683493073"
