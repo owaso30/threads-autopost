@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18092472710316371",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "表示価格だけだと\n安さが読みにくいですよね。\n\nスーパーDEALは\n還元ポイントを引いて\n実質価格を見ると\n判断しやすいです。\n\n通常ポイントも混ざると\n見え方が変わりますが\n計算はどう見ていますか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-26T02:30:32.608Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17925900504240315",
       "replyIds": [],
       "slot": "engagement",
