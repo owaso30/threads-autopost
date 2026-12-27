@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18085969658398081",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "時短グッズの迷いどころ\n\n安いと試したくなりますが、\n結局、手に取る回数が多い物ほど\n少し高くても満足度が残ります。\n\nキッチンや掃除で、何円前後なら\n『これはあり』と感じますか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-27T22:31:02.890Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18125608465754649",
       "replyIds": [],
       "slot": "value",
