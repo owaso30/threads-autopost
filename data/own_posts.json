@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18125608465754649",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "ファッション",
+      "parentText": "レビュー高評価の落とし穴\n\n星4.3以上でも\nサイズ表の身幅と着丈を\n先に見ると安心です。\n\n口コミの着用感が\n「ゆったり」「小さめ」なら\n普段サイズだけで選ばない方が\n無難です。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-27T03:15:40.453Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17883899904563386",
       "replyIds": [],
       "slot": "engagement",
