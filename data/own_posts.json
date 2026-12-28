@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18347445988274290",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "節約",
+      "parentText": "単価で見る日用品\n\n洗剤やトイペは\n1個の値段より\n1回あたり・1mあたりが\n思った以上に差が出ます。\n\n箱の大きさより\n容量と回数だけを並べると\n安さの見え方がかなり変わります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-28T02:17:04.153Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18085969658398081",
       "replyIds": [],
       "slot": "engagement",
