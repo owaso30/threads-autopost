@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18137821036836132",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "ファッション",
+      "parentText": "レビュー写真が気になる朝\n\nモデル着用より、\n裾の落ち方や透け感を先に見てしまいます。\n\nサイズ表だけでは、\n自分の体感まで埋まらないです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-28T21:28:51.248Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18203060434413404",
       "replyIds": [
         "18121315598157633"
