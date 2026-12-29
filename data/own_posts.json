@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18132983395851662",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "1,000円調整の罠\n\nあと少しで送料無料、が\nいちばん迷いますよね。\n\n買い回りの＋1件は、\nポイント増より送料差が\n上回るかで見ると楽です。\n\nみなさんは金額優先ですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-29T03:15:40.783Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18137821036836132",
       "replyIds": [],
       "slot": "engagement",
