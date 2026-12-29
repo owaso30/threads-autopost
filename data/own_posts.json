@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18111672725566599",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "買い回り店舗数の迷い\n\nあと一店舗だけ足したくなって、\n結局あとで見直す流れが毎回あります。\n\n走り切った満足より、次回の候補探しが残る感じです。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-29T22:31:11.716Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18132983395851662",
       "replyIds": [],
       "slot": "value",
