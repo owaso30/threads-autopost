@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17922849687259156",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "1,000円ポッキリの壁\n\n買い回り調整で見るたび\n送料込みかで体感が変わりますよね。\n\n1,000円でもポイントが戻る前提なら、\n合計額と送料の差だけ先に見ると\n迷いにくいです。\n\n調整用は何を優先しますか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-30T02:53:50.114Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18111672725566599",
       "replyIds": [],
       "slot": "engagement",
