@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18051810275830721",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "暮らし",
+      "parentText": "ふるさと納税の迷い\n\n日用品で棚が整う安心感もあるのに、\n年末はついグルメの華やかさに目が行きます。\n\n結局、使い切る実感が残るほうに惹かれます。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-30T22:31:16.225Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18140258075495348",
       "replyIds": [
         "17943325914224795"
