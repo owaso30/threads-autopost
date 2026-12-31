@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18383371465214596",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "ふるさと納税の迷い\n\n日用品は今使う分を優先しつつ、\nふるさと納税は少し先の満足に回しがちです。\n\n皆さんは、通常買いとふるさと納税をどう分けていますか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2026-12-31T22:31:00.195Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17904824169511205",
       "replyIds": [],
       "slot": "value",
