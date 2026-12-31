@@ -2,6 +2,17 @@
   "version": 2,
   "daily": [
     {
+      "date": "2027-01-01",
+      "updatedAt": "2026-12-31T22:00:47.267Z",
+      "views": 108,
+      "likes": 0,
+      "replies": 0,
+      "reposts": 0,
+      "quotes": 0,
+      "followers_count": 116,
+      "clicks": 0
+    },
+    {
       "date": "2026-12-31",
       "updatedAt": "2026-12-31T02:00:23.556Z",
       "views": 11,
