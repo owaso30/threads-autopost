@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18136817897487916",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "実質価格の見え方\n\nスーパーDEALは\n表示価格から還元分を引いて考えると\n手元感がつかみやすいです。\n\n通常ポイントは別計算なので\n同じ10,000円でも\n還元率の差で印象がかなり変わります。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2027-01-01T03:00:04.851Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18383371465214596",
       "replyIds": [],
       "slot": "engagement",
