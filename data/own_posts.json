@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "18000510780078286",
+      "replyIds": [],
+      "slot": "engagement",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "ファッション",
+      "parentText": "レビュー写真の安心感\n\nサイズ表を見ても、\n着た時の想像はまだ少しぼんやりします。\n写真の「雰囲気」に寄るか迷いますよね。\n\n服の買い物で一番見るのは、\nレビュー写真とサイズ表のどちらですか？",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2027-01-01T22:31:04.689Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "17928857337458080",
       "replyIds": [
         "17981568702175918"
