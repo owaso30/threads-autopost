@@ -2,6 +2,38 @@
   "version": 2,
   "posts": [
     {
+      "id": "17928857337458080",
+      "replyIds": [
+        "17981568702175918"
+      ],
+      "slot": "affiliate",
+      "angle": "qol_upgrade",
+      "categoryId": "time-saving-kitchen-clean",
+      "topicTag": "暮らし",
+      "parentText": "レンジだけで\n焼き目まで寄せたい人へ\n\n1台7役で、\nご飯も魚もステーキも\n火加減の手間を減らしやすい\n\nレビュー435件で評価4.49。\n詳しくは返信に置きます\n\n#PR",
+      "replyText": "レンジ調理を増やしたいけど、仕上がりは妥協したくない人向け。サイズ感と、いつものレンジに収まるかは先に確認したいです。\n\nPR｜楽天市場の商品ページ\nhttps://hb.afl.rakuten.co.jp/hgc/g00unaao.4qw3j87c.g00unaao.4qw3kf77/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftokidoki-kitchen%2Fk-091%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ftokidoki-kitchen%2Fi%2F10000000%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f\n※価格・ポイント倍率は投稿時点の情報です",
+      "mediaTypeUsed": "IMAGE",
+      "publishedImageCount": 1,
+      "itemCode": "tokidoki-kitchen:10000000",
+      "itemName": "レンジパン レンジポット レンジグリル chef 電子レンジ調理器 電子レンジ レンジメート 1台7役 猫 魚焼き ご飯 炊ける 圧力鍋 マグポット レシピ付き 蓋付 焼き目 電子レンジ専用 ステーキ 焼ける グリルパン 時短 安全 料理",
+      "shopName": "ときどきキッチン",
+      "affiliateUrl": "https://hb.afl.rakuten.co.jp/hgc/g00unaao.4qw3j87c.g00unaao.4qw3kf77/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftokidoki-kitchen%2Fk-091%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Ftokidoki-kitchen%2Fi%2F10000000%2F&rafcid=wsc_i_is_ced3b3ff-1e8e-4e89-93fe-51d51ad2ca8f",
+      "score": 58.29,
+      "postedAt": "2027-01-01T11:15:46.218Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18136817897487916",
       "replyIds": [],
       "slot": "value",
