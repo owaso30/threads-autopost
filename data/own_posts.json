@@ -2,6 +2,36 @@
   "version": 2,
   "posts": [
     {
+      "id": "17932633464443333",
+      "replyIds": [],
+      "slot": "value",
+      "angle": null,
+      "categoryId": null,
+      "topicTag": "お得情報",
+      "parentText": "実質価格の見方\n\n表示価格からポイント分を引くと\nつい安く見えますが、\n通常ポイントは“元から付く分”です。\n\n見るのは\n表示価格から上乗せ分だけを引いた額。\nそこがスーパーDEALの本当の差です。",
+      "replyText": "",
+      "mediaTypeUsed": "TEXT",
+      "publishedImageCount": 0,
+      "itemCode": null,
+      "itemName": null,
+      "shopName": null,
+      "affiliateUrl": null,
+      "score": null,
+      "postedAt": "2027-01-02T02:49:09.121Z",
+      "metrics": {
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0,
+        "organicReplies": 0,
+        "engagementScore": 0,
+        "engagementRate": 0
+      },
+      "verdict": "pending"
+    },
+    {
       "id": "18000510780078286",
       "replyIds": [],
       "slot": "engagement",
